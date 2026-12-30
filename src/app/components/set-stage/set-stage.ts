@@ -1,16 +1,16 @@
 import {ChangeDetectionStrategy, Component, ElementRef, OnDestroy, afterNextRender, effect, inject, untracked, viewChild} from '@angular/core';
-import {Color, SRGBColorSpace} from 'three';
+import {Color} from 'three';
 import {CrtState} from '../../services/crt-state';
 import {PictureLight} from '../../services/picture-light';
 import {RemoteLink} from '../../services/remote-link';
 import {Stage} from '../../services/stage';
 import {TapeWind} from '../../services/tape-wind';
+import {roomLight} from '../set-print/colour';
 import {measure} from './layout';
 import {World} from './world';
 
 /** Seconds per frame above which the machine is struggling. */
 const SLOW = 0.034;
-const WHITE = new Color();
 
 /**
  * Renders the television with physically based materials behind the page. The page keeps the picture,
@@ -66,6 +66,9 @@ export class SetStage implements OnDestroy {
       this.state.pointerY();
       if (!this.cheap) this.request();
     });
+    effect(() => {
+      if (this.stage.printed()) untracked(() => this.close());
+    });
     // Knobs turn and keys move for a moment after these change.
     effect(() => {
       this.state.activeChannelId();
@@ -91,7 +94,7 @@ export class SetStage implements OnDestroy {
       await document.fonts?.load('850 74px "Anybody Variable"').catch(() => undefined);
       this.world = new World(this.view().nativeElement, map);
     } catch {
-      // The drawn television stays.
+      // Photographs of the set take over.
       this.stage.slow.set(true);
       return;
     }
@@ -108,13 +111,16 @@ export class SetStage implements OnDestroy {
     this.observers = [sizes, parts];
     room.addEventListener('pointerdown', this.stir);
     window.addEventListener('pointerup', this.stir);
-    this.view().nativeElement.addEventListener('webglcontextlost', this.close);
+    this.view().nativeElement.addEventListener('webglcontextlost', () => {
+      this.stage.slow.set(true);
+      this.close();
+    });
     this.request();
   }
 
   private readonly close = (): void => {
     cancelAnimationFrame(this.frame);
-    this.stage.ready.set(false);
+    if (!this.stage.slow()) this.stage.ready.set(false);
     this.observers.forEach((observer) => observer.disconnect());
     this.observers = [];
     this.room?.removeEventListener('pointerdown', this.stir);
@@ -133,7 +139,7 @@ export class SetStage implements OnDestroy {
   }
 
   private request(): void {
-    if (this.world && !this.frame) this.frame = requestAnimationFrame((time) => this.draw(time));
+    if (this.world && !this.frame && !this.stage.slow()) this.frame = requestAnimationFrame((time) => this.draw(time));
   }
 
   private draw(time: number): void {
@@ -172,13 +178,7 @@ export class SetStage implements OnDestroy {
     const [r, g, b] = this.picture.mean();
     const power = this.picture.power();
     const lamp = this.state.lightingMode() === 'studio' ? 1 : 0;
-    this.goal.setRGB(r, g, b, SRGBColorSpace);
-    // Even a pure colour on a tube has some white in it.
-    const white = Math.max(this.goal.r, this.goal.g, this.goal.b) * 0.16;
-    this.goal.multiplyScalar(0.84).add(WHITE.setScalar(white));
-    // The eye adapts: a white page lights the room more than an orange one, but not five times more.
-    const luminance = this.goal.r * 0.2126 + this.goal.g * 0.7152 + this.goal.b * 0.0722;
-    this.goal.multiplyScalar((power * 0.4) / (0.26 + luminance * 1.25));
+    this.goal.setRGB(...roomLight([r, g, b], power));
     const {now, goal} = this;
     const rest = Math.abs(goal.r - now.light.r) + Math.abs(goal.g - now.light.g) + Math.abs(goal.b - now.light.b) + Math.abs(power - now.power) + Math.abs(lamp - now.lamp);
     const pace = rest < 0.004 || this.state.reducedMotion() ? 1 : 0.2;
@@ -188,7 +188,7 @@ export class SetStage implements OnDestroy {
     return pace < 1;
   }
 
-  /** If consecutive frames keep coming late, first the resolution goes, then the whole scene. */
+  /** If consecutive frames keep coming late, first the resolution goes, then photographs take over. */
   private watchPace(time: number): void {
     const took = this.lastFrame && time ? (time - this.lastFrame) / 1000 : 0;
     this.lastFrame = time;
@@ -198,8 +198,8 @@ export class SetStage implements OnDestroy {
     if (this.strain < 0.9) return;
     this.strain = 0;
     if (this.cheap) {
+      // The last frame stays until the photographs of the set are in place.
       this.stage.slow.set(true);
-      this.close();
     } else {
       this.cheap = this.stale = true;
     }

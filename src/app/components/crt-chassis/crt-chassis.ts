@@ -232,6 +232,9 @@ import {LedClock} from '../led-clock/led-clock';
     :host-context(.staged) .control p, :host-context(.staged) .control label { color: var(--plate-text); }
     :host-context(.staged) .well::after, :host-context(.staged) .dial span::after { display: none; }
 
+    /* On photographs the knobs stand still, so their marks are turned by the page. */
+    :host-context(.printed) .dial span::after { display: block; top: 11%; left: calc(50% - 2.5%); width: 5%; height: 20%; }
+
     @media (max-height: 780px) {
       .louvres { visibility: hidden; }
       .panel { gap: 8px; padding-top: 18px; }

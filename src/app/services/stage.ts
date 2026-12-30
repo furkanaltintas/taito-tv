@@ -4,13 +4,20 @@ import {Injectable, PLATFORM_ID, afterNextRender, inject, signal} from '@angular
 /** Drivers that draw on the processor. A lit 3D room at full size is far too much for them. */
 const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
 
-/** Whether the television is being rendered in 3D. Until then, and wherever it cannot be, CSS draws it. */
+/**
+ * How the television is shown. A capable machine renders it in 3D, any other one lays out photographs
+ * of that render. Until either is there, and in a narrow window, CSS draws it.
+ */
 @Injectable({providedIn: 'root'})
 export class Stage {
   /** Set once the machine has been checked. The renderer is downloaded only then. */
   readonly wanted = signal(false);
   readonly ready = signal(false);
-  /** The graphics hardware cannot keep up, so costly filters are left out as well. */
+  /** The photographs are in place. */
+  readonly printed = signal(false);
+  /** The window has room for the whole set. */
+  readonly wide = signal(false);
+  /** No graphics hardware, or none that keeps up: photographs take over and costly filters are left out. */
   readonly slow = signal(false);
 
   constructor() {
@@ -24,7 +31,9 @@ export class Stage {
       // A narrow window shows almost nothing but the picture. It can still grow later.
       const wide = window.matchMedia('(min-width: 1024px)');
       const check = () => {
-        if (capable && wide.matches) this.wanted.set(true);
+        if (!wide.matches) return;
+        this.wide.set(true);
+        if (capable) this.wanted.set(true);
       };
       wide.addEventListener?.('change', check);
       check();

@@ -19,6 +19,7 @@ import {CrtChassis} from './components/crt-chassis/crt-chassis';
 import {RemotePad} from './components/remote-pad/remote-pad';
 import {HandRemote} from './components/hand-remote/hand-remote';
 import {Logo} from './components/logo/logo';
+import {SetPrint} from './components/set-print/set-print';
 import {SetStage} from './components/set-stage/set-stage';
 import {StudioDeck} from './components/studio-deck/studio-deck';
 import {StudioSpeaker} from './components/studio-speaker/studio-speaker';
@@ -41,6 +42,7 @@ import {Tuner} from './components/tuner/tuner';
     Logo,
     RemotePad,
     RouterLink,
+    SetPrint,
     SetStage,
     TapeScene,
     Tuner,
