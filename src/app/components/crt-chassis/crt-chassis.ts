@@ -41,6 +41,7 @@ import {LedClock} from '../led-clock/led-clock';
                   tabindex="-1"
                   class="screen"
                   [class.channel-lock]="state.switching()"
+                  [style.filter]="convergence()"
                   [inert]="state.helpOpen() || remote.panelOpen()"
                 >
                   @if (state.testCardActive()) {
@@ -67,6 +68,20 @@ import {LedClock} from '../led-clock/led-clock';
             </button>
           }
           <app-crt-glass />
+          <!-- Red lands a little to the left and blue a little to the right, as on a tube that has aged. -->
+          <svg class="guns" aria-hidden="true">
+            @for (gun of guns; track gun.id) {
+              <filter [attr.id]="gun.id" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+                <feColorMatrix in="SourceGraphic" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
+                <feOffset in="r" [attr.dx]="-gun.shift" result="red" />
+                <feColorMatrix in="SourceGraphic" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green" />
+                <feColorMatrix in="SourceGraphic" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b" />
+                <feOffset in="b" [attr.dx]="gun.shift" result="blue" />
+                <feBlend in="red" in2="green" mode="screen" result="rg" />
+                <feBlend in="rg" in2="blue" mode="screen" />
+              </filter>
+            }
+          </svg>
           <svg class="bezel" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
             <path fill-rule="evenodd" d="M-.1-.1H1.1V1.1H-.1ZM.04 .024 Q.5 -.012 .96 .024 Q.984 .026 .987 .06 Q1.009 .5 .987 .94 Q.984 .974 .96 .976 Q.5 1.012 .04 .976 Q.016 .974 .013 .94 Q-.009 .5 .013 .06 Q.016 .026 .04 .024Z" />
             <path class="lip" d="M.04 .024 Q.5 -.012 .96 .024 Q.984 .026 .987 .06 Q1.009 .5 .987 .94 Q.984 .974 .96 .976 Q.5 1.012 .04 .976 Q.016 .974 .013 .94 Q-.009 .5 .013 .06 Q.016 .026 .04 .024Z" />
@@ -168,6 +183,7 @@ import {LedClock} from '../led-clock/led-clock';
     .bezel path.lip, .bezel path.rim { fill: none; vector-effect: non-scaling-stroke; }
     .lip { stroke: rgb(0 0 0 / 0.55); stroke-width: 5px; }
     .rim { stroke: color-mix(in oklab, var(--light) 55%, #0a0909); stroke-width: 1.5px; transition: stroke 500ms; }
+    .guns { position: absolute; width: 0; height: 0; }
     .picture { height: 100%; overflow: hidden; }
     .screen { height: 100%; overflow-y: auto; overscroll-behavior: contain; background: var(--screen); outline: none; scrollbar-width: none; }
     .screen::-webkit-scrollbar { display: none; }
@@ -236,6 +252,12 @@ export class CrtChassis {
   readonly brightness = computed(() =>
     this.state.brightness() === 100 ? null : `brightness(${this.state.brightness() / 100})`,
   );
+  readonly guns = [
+    {id: 'guns-classic', shift: 0.6},
+    {id: 'guns-broadcast', shift: 1.4},
+  ];
+  /** The colour shift. A shader cannot reach live HTML, so the browser's own filter splits the channels. A game gets the frames instead. */
+  readonly convergence = computed(() => (this.state.displayMode() === 'crisp' || this.state.gameOn() ? null : `url(#guns-${this.state.displayMode()})`));
   readonly pictureLabel = computed(() => this.state.copy.tv.pictureModes[this.state.displayMode()]);
 
   constructor() {
