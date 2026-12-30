@@ -37,7 +37,7 @@ const en = {
     help: 'Keyboard shortcuts',
   },
   antenna: {label: 'Antenna. Drag to tune.', clear: 'Clear picture', snowy: 'Snow', hidden: 'Channel 88'},
-  osd: {sound: 'Sound', on: 'on', off: 'off', light: 'Light', motion: 'Motion', picture: 'Picture', brightness: 'Brightness', degauss: 'Degauss', lost: 'No signal', play: 'Play'},
+  osd: {sound: 'Sound', on: 'on', off: 'off', light: 'Light', motion: 'Motion', picture: 'Picture', brightness: 'Brightness', degauss: 'Degauss', lost: 'No signal', play: 'Play', rewind: 'Rewind', forward: 'Forward'},
   help: {
     title: 'Keyboard shortcuts',
     close: 'Close',
@@ -184,7 +184,7 @@ const tr: Copy = {
     help: 'Klavye kısayolları',
   },
   antenna: {label: 'Anten. Ayarlamak için sürükle.', clear: 'Görüntü net', snowy: 'Görüntü karlı', hidden: 'Kanal 88'},
-  osd: {sound: 'Ses', on: 'açık', off: 'kapalı', light: 'Işık', motion: 'Hareket', picture: 'Görüntü', brightness: 'Parlaklık', degauss: 'Degauss', lost: 'Sinyal yok', play: 'Oynat'},
+  osd: {sound: 'Ses', on: 'açık', off: 'kapalı', light: 'Işık', motion: 'Hareket', picture: 'Görüntü', brightness: 'Parlaklık', degauss: 'Degauss', lost: 'Sinyal yok', play: 'Oynat', rewind: 'Geri sar', forward: 'İleri sar'},
   help: {
     title: 'Klavye kısayolları',
     close: 'Kapat',

@@ -75,7 +75,7 @@ import {LedClock} from '../led-clock/led-clock';
           >
             <span [style.transform]="'rotate(' + state.activeChannel().dialAngle + 'deg)'"></span>
           </button>
-          <p>{{ state.t().tv.channel }} {{ state.lost() ? '--' : +state.activeChannel().number }}</p>
+          <p>{{ state.t().tv.channel }} {{ reception.hiddenStation() ? 88 : state.lost() ? '--' : +state.activeChannel().number }}</p>
         </div>
 
         <div class="control">

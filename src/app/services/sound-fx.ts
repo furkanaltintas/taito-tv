@@ -8,6 +8,7 @@ export class SoundFx {
   private activeOsc: OscillatorNode | null = null;
   private activeGain: GainNode | null = null;
   private hiss: GainNode | null = null;
+  private whirr: {gain: GainNode; sources: OscillatorNode[]} | null = null;
 
   private ensureContext(): AudioContext | null {
     if (!isPlatformBrowser(this.platformId)) {
@@ -134,6 +135,38 @@ export class SoundFx {
     gain.connect(ctx.destination);
     osc.start(now);
     osc.stop(now + 0.48);
+  }
+
+  /** Tape at speed: a rising whine with a flutter on top. */
+  setWhirr(on: boolean): void {
+    if (this.whirr && this.ctx) {
+      const {gain, sources} = this.whirr;
+      gain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.03);
+      sources.forEach((source) => source.stop(this.ctx!.currentTime + 0.2));
+      this.whirr = null;
+    }
+    const ctx = on ? this.ensureContext() : null;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const motor = ctx.createOscillator();
+    motor.type = 'sawtooth';
+    motor.frequency.setValueAtTime(180, now);
+    motor.frequency.exponentialRampToValueAtTime(620, now + 0.9);
+    const flutter = ctx.createOscillator();
+    flutter.frequency.value = 23;
+    const depth = ctx.createGain();
+    depth.gain.value = 38;
+    flutter.connect(depth).connect(motor.frequency);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1100;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.035, now + 0.12);
+    motor.connect(filter).connect(gain).connect(ctx.destination);
+    motor.start();
+    flutter.start();
+    this.whirr = {gain, sources: [motor, flutter]};
   }
 
   /** Snow you can hear. Runs until the level goes back to zero. */
