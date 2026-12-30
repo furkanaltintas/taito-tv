@@ -11,7 +11,7 @@ import {
   input,
   viewChild,
 } from '@angular/core';
-import {DisplayMode} from '../../data/studio-data';
+import {DisplayMode} from '../../data/channels';
 import {CrtState} from '../../services/crt-state';
 
 @Component({

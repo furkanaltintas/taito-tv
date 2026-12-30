@@ -3,12 +3,11 @@ import {CrtState} from '../../services/crt-state';
 import {CrtHelp} from '../crt-help/crt-help';
 import {CrtOverlay} from '../crt-overlay/crt-overlay';
 import {CrtTestCard} from '../crt-test-card/crt-test-card';
-import {Icon} from '../icon/icon';
 import {LedClock} from '../led-clock/led-clock';
 
 @Component({
   selector: 'app-crt-chassis',
-  imports: [CrtHelp, CrtOverlay, CrtTestCard, Icon, LedClock],
+  imports: [CrtHelp, CrtOverlay, CrtTestCard, LedClock],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <svg width="0" height="0" class="absolute" aria-hidden="true">

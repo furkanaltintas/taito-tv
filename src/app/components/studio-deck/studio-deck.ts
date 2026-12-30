@@ -29,7 +29,7 @@ import {Icon} from '../icon/icon';
             <a class="key" [routerLink]="['/work', neighbour(1).id]" [attr.aria-label]="state.t().deck.next"><app-icon name="next" /></a>
             <a class="key" routerLink="/work" [attr.aria-label]="state.t().deck.eject"><app-icon name="eject" /></a>
           } @else {
-            <a class="key load" [routerLink]="['/work', first.id]"><app-icon name="play" /><span>{{ state.t().deck.load }}</span></a>
+            <a class="key load" [routerLink]="['/work', first.id]" [attr.aria-label]="state.t().deck.load"><app-icon name="play" /><span>{{ state.t().deck.load }}</span></a>
           }
         </div>
       </div>
@@ -63,7 +63,7 @@ import {Icon} from '../icon/icon';
     .reel { flex: none; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle, var(--recess) 0 26%, transparent 27%), repeating-conic-gradient(var(--plate-faint) 0 22deg, #222 22deg 60deg); opacity: 0.35; }
     .loaded .reel { opacity: 1; }
     .spin { animation: reel 3.6s linear infinite; }
-    .load { padding: 0 14px; font-size: 0.875rem; font-weight: 600; }
+    .load { white-space: nowrap; padding: 0 14px; font-size: 0.875rem; font-weight: 600; }
     .small-only { display: none; }
     @keyframes reel { to { rotate: 360deg; } }
 
@@ -80,6 +80,7 @@ import {Icon} from '../icon/icon';
       .switches { gap: 6px; }
       .load { padding: 0 12px; }
     }
+    @media (max-width: 359px) { .load span { display: none; } }
     @media (max-width: 1023px) and (hover: hover) { .help { display: inline-flex; } }
     @media (max-width: 480px) { .help { display: none !important; } }
   `,

@@ -14,7 +14,7 @@ import {Icon} from '../icon/icon';
       <h1 aria-label="Taito">
         <span aria-hidden="true">TAIT</span><i #dot aria-hidden="true"></i>
       </h1>
-      <div class="foot">
+      <div #foot class="foot">
         <p>{{ state.t().home.statement }}</p>
         <div class="actions">
           <a class="action" routerLink="/work">{{ state.t().home.work }}<app-icon name="arrow" /></a>
@@ -25,7 +25,7 @@ import {Icon} from '../icon/icon';
   `,
   styles: `
     :host { display: block; min-height: 100%; }
-    section { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100cqh; min-height: 430px; overflow: hidden; }
+    section { position: relative; display: grid; grid-template: minmax(min-content, 1fr) auto / minmax(0, 1fr); row-gap: 1.5rem; min-height: max(100cqh, 430px); overflow: hidden; }
     canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
     /* The wordmark is as wide as the tube; the variable width axis does the fitting. */
@@ -35,10 +35,11 @@ import {Icon} from '../icon/icon';
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 0.06em;
       font-family: var(--font-display);
       font-weight: 900;
       font-stretch: 116%;
-      font-size: 27cqw;
+      font-size: 26.4cqw;
       line-height: 0.74;
       letter-spacing: -0.03em;
       animation: widen 900ms var(--ease-out);
@@ -48,13 +49,14 @@ import {Icon} from '../icon/icon';
 
     .foot { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; }
     .foot p { max-width: 34ch; font-size: clamp(1.0625rem, 2.1cqw, 1.5rem); font-weight: 600; line-height: 1.32; text-wrap: pretty; }
-    .actions { display: flex; flex: none; align-items: center; gap: 1.5rem; }
+    .actions { white-space: nowrap; display: flex; flex: none; align-items: center; gap: 1.5rem; }
 
     @container tube (max-width: 720px) {
       .foot { flex-direction: column; align-items: flex-start; gap: 1.25rem; }
+      .actions { flex-wrap: wrap; gap: 0.25rem 1.5rem; }
     }
     /* On an upright screen the letters narrow and grow tall instead of shrinking. */
-    @container tube (max-aspect-ratio: 1/1) {
+    @container tube (max-aspect-ratio: 1/1) and (max-width: 560px) {
       h1 { flex-wrap: wrap; font-stretch: 60%; font-size: min(56cqw, 34cqh); row-gap: 0.12em; }
       h1 i { width: 0.6em; height: 0.6em; }
     }
@@ -65,6 +67,7 @@ export class ChannelHome implements OnDestroy {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly field = viewChild.required<ElementRef<HTMLCanvasElement>>('field');
   private readonly dot = viewChild.required<ElementRef<HTMLElement>>('dot');
+  private readonly foot = viewChild.required<ElementRef<HTMLElement>>('foot');
   private frame: number | null = null;
   private observer: ResizeObserver | null = null;
   private time = 0;
@@ -129,7 +132,7 @@ export class ChannelHome implements OnDestroy {
     this.magnet.y += (targetY - this.magnet.y) * 0.08;
 
     const top = Math.max(0, dotY - radius * 2.6);
-    const bottom = Math.min(height, dotY + radius * 2.6);
+    const bottom = Math.min(this.foot().nativeElement.offsetTop - 6, dotY + radius * 2.6);
     const gap = Math.max(9, height / 58);
     const kick = 1 + this.state.audioEnergy() * 0.8 + (this.state.degaussing() ? 1.2 : 0);
     const swell = radius * (1.02 + Math.sin(this.time * 1.4) * 0.07) * kick;
