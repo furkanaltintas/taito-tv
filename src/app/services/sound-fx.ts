@@ -8,6 +8,7 @@ export class SoundFx {
   private activeOsc: OscillatorNode | null = null;
   private activeGain: GainNode | null = null;
   private hiss: GainNode | null = null;
+  private tube: GainNode | null = null;
   private whirr: {gain: GainNode; sources: OscillatorNode[]} | null = null;
 
   private ensureContext(): AudioContext | null {
@@ -167,6 +168,53 @@ export class SoundFx {
     motor.start();
     flutter.start();
     this.whirr = {gain, sources: [motor, flutter]};
+  }
+
+  /** What an old set sounds like when nothing is wrong: mains hum, a thin hiss and dust crackling on the glass. */
+  setTube(on: boolean): void {
+    if (!on) {
+      if (this.tube && this.ctx) this.tube.gain.setTargetAtTime(0, this.ctx.currentTime, 0.06);
+      return;
+    }
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    if (!this.tube) {
+      const source = ctx.createBufferSource();
+      source.buffer = this.crackle(ctx);
+      source.loop = true;
+      this.tube = ctx.createGain();
+      this.tube.gain.value = 0;
+      source.connect(this.tube).connect(ctx.destination);
+      source.start();
+    }
+    // The charge builds up on the glass as the picture comes on.
+    this.tube.gain.setTargetAtTime(1.7, ctx.currentTime, 0.35);
+  }
+
+  /** Eleven seconds, so the ear does not catch the loop. */
+  private crackle(ctx: AudioContext): AudioBuffer {
+    const rate = ctx.sampleRate;
+    const buffer = ctx.createBuffer(1, rate * 11, rate);
+    const data = buffer.getChannelData(0);
+    let before = 0;
+    for (let i = 0; i < data.length; i++) {
+      const noise = Math.random() * 2 - 1;
+      // The difference between neighbours leaves only the high, thin part of the noise.
+      const hum = Math.sin((2 * Math.PI * 100 * i) / rate) * 0.006 + Math.sin((2 * Math.PI * 200 * i) / rate) * 0.003;
+      data[i] = (noise - before) * 0.0045 + hum;
+      before = noise;
+    }
+    // Sparks come in small flurries, most of them faint.
+    for (let at = 0.1; at < 10.8; at += 0.12 + Math.random() ** 2 * 1.3) {
+      const sparks = 1 + Math.floor(Math.random() * 6);
+      for (let n = 0; n < sparks; n++) {
+        const start = Math.floor((at + Math.random() * 0.09) * rate);
+        const level = 0.02 + Math.random() ** 3 * 0.11;
+        const length = rate * (0.0008 + Math.random() * 0.003);
+        for (let i = 0; i < length * 4 && start + i < data.length; i++) data[start + i] += (Math.random() * 2 - 1) * level * Math.exp(-i / length);
+      }
+    }
+    return buffer;
   }
 
   /** Snow you can hear. Runs until the level goes back to zero. */

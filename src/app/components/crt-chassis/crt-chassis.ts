@@ -1,8 +1,10 @@
-import {ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, untracked, viewChild} from '@angular/core';
+import {DOCUMENT} from '@angular/common';
+import {ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, signal, untracked, viewChild} from '@angular/core';
 import {CrtState} from '../../services/crt-state';
 import {Reception} from '../../services/reception';
 import {RemoteLink} from '../../services/remote-link';
 import {SetFault} from '../../services/set-fault';
+import {SoundFx} from '../../services/sound-fx';
 import {TapeWind} from '../../services/tape-wind';
 import {Antenna} from '../antenna/antenna';
 import {ChannelNight} from '../channel-night/channel-night';
@@ -16,6 +18,7 @@ import {LedClock} from '../led-clock/led-clock';
   selector: 'app-crt-chassis',
   imports: [Antenna, ChannelNight, CrtHelp, CrtOverlay, CrtRemote, CrtTestCard, LedClock],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {'(document:visibilitychange)': 'watched.set(!document.hidden)'},
   template: `
     <div #cabinet class="cabinet" (pointerdown)="onCabinet($event)">
       <app-antenna />
@@ -216,6 +219,10 @@ export class CrtChassis {
   /** Which way the last knock pushed the set. */
   private push = 1;
 
+  readonly document = inject(DOCUMENT);
+  /** False while the visitor is in another tab, where a crackling television would only puzzle them. */
+  readonly watched = signal(true);
+
   readonly brightness = computed(() =>
     this.state.brightness() === 100 ? null : `brightness(${this.state.brightness() / 100})`,
   );
@@ -227,6 +234,8 @@ export class CrtChassis {
       untracked(() => this.state.showOsd('CH 88', '', 1800));
       this.state.announcement.set(this.state.copy.night.title);
     });
+    const sfx = inject(SoundFx);
+    effect(() => sfx.setTube(!this.state.muted() && this.state.poweredOn() && this.watched()));
     // The lamp answers every press of the remote, here or on a phone.
     effect(() => {
       if (this.remote.signals()) this.lamp()?.nativeElement.animate?.([{background: '#ffe2c9', boxShadow: '0 0 12px 3px #ff5c1f'}, {background: '#4a2a1c', boxShadow: 'none', offset: 0.5}, {}], {duration: 320});
