@@ -1,0 +1,6 @@
+{
+  "name": "TAITO — Interactive CRT Creative Studio Portfolio",
+  "description": "An interactive retro CRT broadcast portfolio for Taito featuring tactile hardware controls, in-screen channel transitions, selected works, signal experiments, and a studio contact console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
