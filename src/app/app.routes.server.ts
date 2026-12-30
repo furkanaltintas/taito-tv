@@ -1,8 +1,7 @@
 import {RenderMode, ServerRoute} from '@angular/ssr';
+import {PAGE_PATHS} from './app.routes';
 
 export const serverRoutes: ServerRoute[] = [
-  {
-    path: '**',
-    renderMode: RenderMode.Server,
-  },
+  ...PAGE_PATHS.map((path) => ({path, renderMode: RenderMode.Server as const})),
+  {path: '**', renderMode: RenderMode.Server, status: 404},
 ];

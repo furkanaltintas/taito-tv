@@ -6,6 +6,7 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import {join} from 'node:path';
+import {PAGE_PATHS} from './app/app.routes';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -132,8 +133,6 @@ app.post('/api/contact', (req, res) => {
   });
 });
 
-const PUBLIC_PATHS = ['/', '/work', '/about', '/lab', '/contact'];
-
 function siteOrigin(req: express.Request): string {
   return appUrl?.origin ?? `${req.protocol}://${req.get('host')}`;
 }
@@ -144,7 +143,7 @@ app.get('/robots.txt', (req, res) => {
 
 app.get('/sitemap.xml', (req, res) => {
   const origin = siteOrigin(req);
-  const urls = PUBLIC_PATHS.map((path) => `  <url><loc>${origin}${path}</loc></url>`).join('\n');
+  const urls = PAGE_PATHS.map((path) => `  <url><loc>${origin}/${path}</loc></url>`).join('\n');
   res
     .type('application/xml')
     .send(
@@ -170,8 +169,11 @@ app.use(
 const angularApp = new AngularNodeAppEngine({allowedHosts});
 
 app.use((req, res, next) => {
+  // Pages differ by language, so shared caches must keep them apart.
+  res.setHeader('Vary', 'Accept-Language, Cookie');
+  res.setHeader('Cache-Control', 'no-cache');
   angularApp
-    .handle(req)
+    .handle(req, {origin: siteOrigin(req)})
     .then((response) => (response ? writeResponseToNodeResponse(response, res) : next()))
     .catch(next);
 });
