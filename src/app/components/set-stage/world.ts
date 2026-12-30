@@ -5,6 +5,7 @@ import {
 import {EffectComposer} from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
 import {RenderPass} from 'three/examples/jsm/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import {Details} from './details';
 import {Layout} from './layout';
 import {makeMaterials} from './materials';
@@ -31,6 +32,7 @@ export class World {
   private readonly scene = new Scene();
   private readonly camera = new PerspectiveCamera();
   private readonly composer: EffectComposer;
+  private readonly bloom = new UnrealBloomPass(new Vector2(1, 1), 0.14, 0.4, 0.5);
   private readonly materials = makeMaterials();
   private readonly tube: Tube;
   private readonly details = new Details(this.materials);
@@ -53,6 +55,7 @@ export class World {
     this.renderer.shadowMap.autoUpdate = false;
     this.composer = new EffectComposer(this.renderer, new WebGLRenderTarget(1, 1, {type: HalfFloatType, samples: 4}));
     this.composer.addPass(new RenderPass(this.scene, this.camera));
+    this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
 
     this.tube = new Tube(map, this.materials);
@@ -92,6 +95,7 @@ export class World {
     this.renderer.setSize(l.width, l.height, false);
     this.composer.setPixelRatio(ratio);
     this.composer.setSize(l.width, l.height);
+    this.bloom.setSize((l.width * ratio) / 2, (l.height * ratio) / 2);
 
     // The eye is a little above the set, so the desk shows. The frustum is cut off-centre to
     // keep the plane of the cabinet front exactly on the page.
