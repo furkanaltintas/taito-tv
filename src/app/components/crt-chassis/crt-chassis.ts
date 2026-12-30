@@ -1,6 +1,7 @@
 import {ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, untracked, viewChild} from '@angular/core';
 import {CrtState} from '../../services/crt-state';
 import {Reception} from '../../services/reception';
+import {SetFault} from '../../services/set-fault';
 import {TapeWind} from '../../services/tape-wind';
 import {Antenna} from '../antenna/antenna';
 import {ChannelNight} from '../channel-night/channel-night';
@@ -20,7 +21,7 @@ import {LedClock} from '../led-clock/led-clock';
       </clipPath>
     </svg>
 
-    <div class="cabinet">
+    <div #cabinet class="cabinet" (pointerdown)="onCabinet($event)">
       <app-antenna />
       <app-led-clock class="clock" />
 
@@ -130,6 +131,7 @@ import {LedClock} from '../led-clock/led-clock';
       height: 100%;
       padding: 18px;
       border-radius: var(--radius-cabinet);
+      cursor: pointer;
       background: linear-gradient(#2a2d2a, var(--plastic) 12%, var(--plastic-low));
       box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 30px 50px -10px rgb(0 0 0 / 0.7);
     }
@@ -145,7 +147,7 @@ import {LedClock} from '../led-clock/led-clock';
       transition: background 500ms;
     }
     .well.lit { background: color-mix(in oklab, var(--light) 26%, var(--recess)); }
-    .tube { position: relative; container: tube / size; height: 100%; background: #070606; }
+    .tube { position: relative; container: tube / size; height: 100%; background: #070606; cursor: auto; }
     .picture { height: 100%; overflow: hidden; }
     .screen { height: 100%; overflow-y: auto; overscroll-behavior: contain; background: var(--screen); outline: none; scrollbar-width: none; }
     .screen::-webkit-scrollbar { display: none; }
@@ -197,8 +199,12 @@ export class CrtChassis {
   readonly state = inject(CrtState);
   readonly reception = inject(Reception);
   readonly wind = inject(TapeWind);
+  readonly fault = inject(SetFault);
   private readonly screen = viewChild<ElementRef<HTMLElement>>('screen');
+  private readonly cabinet = viewChild.required<ElementRef<HTMLElement>>('cabinet');
   private wheelReady = true;
+  /** Which way the last knock pushed the set. */
+  private push = 1;
 
   readonly brightness = computed(() =>
     this.state.brightness() === 100 ? null : `brightness(${this.state.brightness() / 100})`,
@@ -210,6 +216,9 @@ export class CrtChassis {
       if (!this.reception.hiddenStation()) return;
       untracked(() => this.state.showOsd('CH 88', '', 1800));
       this.state.announcement.set(this.state.t().night.title);
+    });
+    effect(() => {
+      if (this.fault.knocks()) untracked(() => this.jump());
     });
     // A new page starts at the top, and focus follows if the link that led here is gone.
     effect(() => {
@@ -224,6 +233,30 @@ export class CrtChassis {
         }
       });
     });
+  }
+
+  /** Bare plastic takes the knock; controls and the picture keep their own clicks. */
+  onCabinet(event: PointerEvent): void {
+    const target = event.target as HTMLElement;
+    if (event.button !== 0 || target.closest('button, input, label, app-antenna, .tube')) return;
+    const box = this.cabinet().nativeElement.getBoundingClientRect();
+    this.push = event.clientX < box.left + box.width / 2 ? 1 : -1;
+    this.fault.knock();
+  }
+
+  private jump(): void {
+    if (this.state.reducedMotion()) return;
+    const d = this.push;
+    this.cabinet().nativeElement.animate?.(
+      [
+        {transform: 'none'},
+        {transform: `translate(${7 * d}px, 2px) rotate(${0.55 * d}deg)`, offset: 0.16},
+        {transform: `translate(${-4 * d}px, 0) rotate(${-0.3 * d}deg)`, offset: 0.42},
+        {transform: `translate(${2 * d}px, 0) rotate(${0.12 * d}deg)`, offset: 0.7},
+        {transform: 'none'},
+      ],
+      {duration: 380, easing: 'ease-out'},
+    );
   }
 
   onBrightness(event: Event): void {

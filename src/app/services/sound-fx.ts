@@ -219,6 +219,24 @@ export class SoundFx {
     osc.stop(now + seconds + 0.02);
   }
 
+  /** A flat hand on a hollow cabinet. */
+  playKnock(muted: boolean): void {
+    const ctx = muted ? null : this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    for (const [pitch, level, length] of [[96, 0.3, 0.22], [210, 0.1, 0.09]]) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.setValueAtTime(pitch, now);
+      osc.frequency.exponentialRampToValueAtTime(pitch * 0.5, now + length);
+      gain.gain.setValueAtTime(level, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + length);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + length + 0.02);
+    }
+  }
+
   /** Plastic meeting metal: two short knocks. */
   playTapeClunk(muted: boolean): void {
     const ctx = muted ? null : this.ensureContext();
