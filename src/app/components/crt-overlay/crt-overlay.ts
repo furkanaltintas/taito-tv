@@ -11,7 +11,6 @@ import {
   input,
   viewChild,
 } from '@angular/core';
-import {DisplayMode} from '../../data/channels';
 import {CrtState} from '../../services/crt-state';
 import {Reception} from '../../services/reception';
 import {SetFault} from '../../services/set-fault';
@@ -22,7 +21,6 @@ import {TapeWind} from '../../services/tape-wind';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {'aria-hidden': 'true'},
   template: `
-    <div class="layer scan" [class]="'scan-' + mode()"></div>
     <p class="osd" [class.visible]="state.osdVisible()">
       <b>{{ state.osdText() }}</b><span>{{ state.osdSubtext() }}</span>
     </p>
@@ -68,7 +66,6 @@ export class CrtOverlay implements OnDestroy {
   readonly state = inject(CrtState);
   private readonly staticCanvas = viewChild<ElementRef<HTMLCanvasElement>>('staticCanvas');
 
-  readonly mode = input.required<DisplayMode>();
   readonly switching = input<boolean>(false);
 
   private rafId: number | null = null;

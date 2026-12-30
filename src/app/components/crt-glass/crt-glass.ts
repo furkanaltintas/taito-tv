@@ -1,7 +1,10 @@
 import {ChangeDetectionStrategy, Component, ElementRef, OnDestroy, afterNextRender, computed, effect, inject, signal, viewChild} from '@angular/core';
+import {DisplayMode} from '../../data/channels';
 import {CrtState} from '../../services/crt-state';
 import {PictureLight} from '../../services/picture-light';
 import {FRAGMENT, VERTEX} from './glass-shader';
+
+const LINES: Record<DisplayMode, number> = {crisp: 0, classic: 1, broadcast: 2};
 
 /**
  * The faceplate of the tube, over the picture and under nothing.
@@ -17,7 +20,7 @@ import {FRAGMENT, VERTEX} from './glass-shader';
     canvas { width: 100%; height: 100%; }
     /* Without WebGL the glass is a plain highlight. */
     .plain canvas { display: none; }
-    :host(.plain) { background: linear-gradient(168deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.04) 19%, transparent 19.4%); }
+    :host(.plain) { background: linear-gradient(168deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.04) 19%, transparent 19.4%), radial-gradient(ellipse 74% 76% at 50% 48%, transparent 62%, rgb(24 8 0 / 0.16) 84%, rgb(16 5 0 / 0.4)), repeating-linear-gradient(rgb(20 10 5 / 0.13) 0 1px, transparent 1px 3px); }
   `,
 })
 export class CrtGlass implements OnDestroy {
@@ -39,6 +42,7 @@ export class CrtGlass implements OnDestroy {
     eye: this.state.reducedMotion() ? ([0, 0] as const) : ([this.state.pointerX(), this.state.pointerY()] as const),
     power: this.state.poweredOn() && this.state.powerTransition() !== 'off' ? 1 : 0,
     lamp: this.state.lightingMode() === 'studio' ? 1 : 0,
+    lines: LINES[this.state.displayMode()],
   }));
 
   constructor() {
@@ -97,7 +101,7 @@ export class CrtGlass implements OnDestroy {
     gl.enableVertexAttribArray(corner);
     gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
     this.uniforms = {};
-    for (const name of ['size', 'ratio', 'eye', 'power', 'lamp']) this.uniforms[name] = gl.getUniformLocation(program, name);
+    for (const name of ['size', 'ratio', 'eye', 'power', 'lamp', 'lines']) this.uniforms[name] = gl.getUniformLocation(program, name);
     return gl;
   }
 
@@ -123,7 +127,7 @@ export class CrtGlass implements OnDestroy {
       canvas.height = h;
       gl.viewport(0, 0, w, h);
     }
-    const {eye, power, lamp} = this.look();
+    const {eye, power, lamp, lines} = this.look();
     // The collapsing picture stays visible while the set switches off.
     const target = power || this.state.powerTransition() === 'off' ? 1 : 0;
     const settle = (from: number, to: number) => (this.state.reducedMotion() || Math.abs(to - from) < 0.02 ? to : from + (to - from) * 0.22);
@@ -135,6 +139,7 @@ export class CrtGlass implements OnDestroy {
     gl.uniform2f(uniforms['eye'], ...eye);
     gl.uniform1f(uniforms['power'], this.power);
     gl.uniform1f(uniforms['lamp'], this.lamp);
+    gl.uniform1f(uniforms['lines'], lines);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (this.power !== target || this.lamp !== lamp) this.request();
   }

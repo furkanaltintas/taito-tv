@@ -19,6 +19,7 @@ uniform float ratio;    // device pixels per CSS pixel
 uniform vec2 eye;       // pointer, -1 to 1
 uniform float power;    // 0 while the set is off
 uniform float lamp;     // studio light in the room
+uniform float lines;    // 0 crisp, 1 classic, 2 broadcast
 
 const float ROUGHNESS = 0.08;
 
@@ -47,6 +48,19 @@ vec3 room(vec3 r) {
     + strip * mix(vec3(1.7, 1.5, 1.2), vec3(6.0, 5.2, 4.0), lamp);
 }
 
+/** How much the beam leaves dark between two lines. Period and depth follow the picture mode. */
+float scanline(float y) {
+  float period = lines > 1.5 ? 5.0 : 3.0;
+  float beam = 0.5 + 0.5 * cos(6.28318 * y / period);
+  return pow(beam, lines > 1.5 ? 1.2 : 2.0) * (lines > 1.5 ? 0.32 : 0.15) * step(0.5, lines);
+}
+
+/** Red, green and blue phosphor stripes, one per device pixel, only as strong as the eye would notice up close. */
+vec3 grille(float x) {
+  float k = mod(floor(x), 3.0);
+  return k < 0.5 ? vec3(1.0, 0.0, 0.0) : k < 1.5 ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0);
+}
+
 void main() {
   vec2 p = uv * 2.0 - 1.0;
   vec3 n = glassNormal(p);
@@ -70,7 +84,9 @@ void main() {
   vec3 smoke = vec3(0.0392, 0.0392, 0.0471) + vec3(0.024, 0.026, 0.030) * depth;
   float off = 1.0 - power;
 
-  vec3 sum = light + smoke * off;
-  float alpha = max(off, max(sum.r, max(sum.g, sum.b)));
+  float dark = scanline(uv.y * size.y);
+  vec3 stripes = grille(uv.x * size.x * ratio) * 0.045 * step(0.5, lines);
+  vec3 sum = light + stripes * power + smoke * off;
+  float alpha = max(max(off, dark), max(sum.r, max(sum.g, sum.b)));
   color = vec4(min(sum, alpha), alpha);
 }`;

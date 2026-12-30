@@ -57,7 +57,7 @@ import {LedClock} from '../led-clock/led-clock';
                 @if (remote.panelOpen()) {
                   <app-crt-remote />
                 }
-                <app-crt-overlay [mode]="state.displayMode()" [switching]="state.switching()" />
+                <app-crt-overlay [switching]="state.switching()" />
               </div>
             </div>
           } @else {

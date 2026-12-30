@@ -1,11 +1,3 @@
-/*
- * Scanlines multiply over the picture, so flat colour stays flat between the lines.
- * The same layer darkens the corners, where the beam lands at an angle.
- */
-.scan { --corners: radial-gradient(ellipse 74% 76% at 50% 48%, transparent 62%, rgb(24 8 0 / 0.16) 84%, rgb(16 5 0 / 0.4)); mix-blend-mode: multiply; background: var(--corners); }
-.scan-classic { background: var(--corners), repeating-linear-gradient(rgb(20 10 5 / 0.13) 0 1px, transparent 1px 3px); }
-.scan-broadcast { background: var(--corners), repeating-linear-gradient(rgb(20 10 5 / 0.3) 0 2px, transparent 2px 5px); }
-
 /* Switching on: the dot becomes a line, the line becomes a picture. Switching off runs it backwards. */
 @keyframes tube-on {
   0% { transform: scale(0.012, 0.018); border-radius: 50%; filter: brightness(2.4); }
