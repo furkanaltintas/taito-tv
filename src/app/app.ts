@@ -2,7 +2,7 @@ import {isPlatformBrowser} from '@angular/common';
 import {ChangeDetectionStrategy, Component, PLATFORM_ID, computed, inject} from '@angular/core';
 import {NavigationEnd, Router, RouterLink} from '@angular/router';
 import {filter} from 'rxjs';
-import {CHANNELS} from './data/studio-data';
+import {CHANNELS} from './data/channels';
 import {CrtState} from './services/crt-state';
 import {ChannelAbout} from './components/channel-about/channel-about';
 import {ChannelContact} from './components/channel-contact/channel-contact';
@@ -91,7 +91,7 @@ export class App {
     if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {
       if (event.key === 'Escape') {
         if (this.state.helpOpen()) this.state.toggleHelp();
-        else if (this.state.selectedProject()) this.state.closeProject();
+        else if (this.state.projectId()) this.state.closeProject();
       }
       return;
     }
@@ -101,7 +101,7 @@ export class App {
         this.state.toggleHelp();
       } else if (this.state.testCardActive()) {
         this.state.toggleTestCard();
-      } else if (this.state.selectedProject()) {
+      } else if (this.state.projectId()) {
         this.state.closeProject();
       }
       return;

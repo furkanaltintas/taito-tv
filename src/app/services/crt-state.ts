@@ -2,9 +2,8 @@ import {isPlatformBrowser} from '@angular/common';
 import {Injectable, PLATFORM_ID, computed, inject, signal} from '@angular/core';
 import {Router} from '@angular/router';
 import {COPY, Copy} from '../data/copy';
-import {UI_COPY, UiCopy} from '../data/i18n';
 import {PROJECTS} from '../data/projects';
-import {CASE_STUDIES, CHANNELS, CaseStudy, ChannelId, ChannelMeta, DISPLAY_MODES, DisplayMode} from '../data/studio-data';
+import {CHANNELS, ChannelId, ChannelMeta, DISPLAY_MODES, DisplayMode} from '../data/channels';
 import {Language} from './language';
 import {PageMeta} from './page-meta';
 import {SoundFx} from './sound-fx';
@@ -40,9 +39,6 @@ export class CrtState {
   readonly ambientLoop = signal(true);
   readonly degaussing = signal(false);
   readonly reducedMotion = signal(false);
-  readonly selectedProject = computed<CaseStudy | null>(
-    () => CASE_STUDIES.find((project) => project.id === this.projectId()) ?? null,
-  );
   readonly announcement = signal('');
 
   // New immersive studio features
@@ -62,7 +58,6 @@ export class CrtState {
   readonly pointerY = signal(0);
 
   readonly t = computed<Copy>(() => COPY[this.lang()]);
-  readonly copy = computed<UiCopy>(() => UI_COPY[this.lang()]);
 
   readonly activeChannel = computed<ChannelMeta>(
     () => CHANNELS.find((ch) => ch.id === this.activeChannelId()) ?? CHANNELS[0],
@@ -317,10 +312,6 @@ export class CrtState {
     this.showOsd(osd.motion, this.ambientLoop() ? osd.on : osd.off, 1100);
     this.sfx.playDialClick(this.muted());
     this.pulseAudio(0.35, 140);
-  }
-
-  openProject(project: {id: string}): void {
-    void this.router.navigate(['/work', project.id]);
   }
 
   closeProject(): void {

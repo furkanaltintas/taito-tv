@@ -1,6 +1,6 @@
 import {ChangeDetectionStrategy, Component, computed, inject} from '@angular/core';
 import {RouterLink} from '@angular/router';
-import {CHANNELS} from '../../data/studio-data';
+import {CHANNELS} from '../../data/channels';
 import {CrtState} from '../../services/crt-state';
 
 /** Main navigation: a tuning scale. The dot from the logo slides to the current channel. */
