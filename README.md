@@ -4,7 +4,7 @@
 
 [![Antenle gizli kanalın bulunması ve bir projenin kaset olarak takılması](docs/media/tanitim.webp)](docs/media/tanitim.mp4)
 
-**[Tanıtım videosunu izle (MP4, 32 saniye, sessiz)](docs/media/tanitim.mp4)**
+**[Tanıtım videosunu izle (MP4, 40 saniye, sessiz)](docs/media/tanitim.mp4)**
 
 ## Ekranlar
 
@@ -25,12 +25,16 @@
 | ![Anten yana yatınca karlanan görüntü](docs/media/karli.webp) | ![Kanal 88: çizgilerden bir denizin üstünde batan turuncu nokta](docs/media/kanal-88.webp) |
 | **Sarma** | **Oyun kaseti** |
 | ![İleri sarılırken VHS çizgileri](docs/media/sarma.webp) | ![Dot oyunu: iki raket ve turuncu top](docs/media/oyun.webp) |
+| **Kumanda masada** | **Kumanda elde** |
+| ![Masanın köşesinde duran kumanda](docs/media/kumanda-masada.webp) | ![Ele alınmış kumanda televizyonun önünde](docs/media/kumanda.webp) |
 
 - **Anten:** Sürükle, görüntü karlanır ya da netleşir. Sağa doğru bir açıda, hiçbir listede olmayan kanal 88 açılır.
 - **Sarma:** Kaset takılıyken sarma tuşlarını basılı tut. Telefonda önceki ve sonraki tuşları basılı tutunca aynı işi yapar.
 - **Vurma:** Görüntü arada kayar, kasaya vurunca düzelir. Kimse uğraşmazsa kendi düzelir. Sağlam televizyona arka arkaya üç kez vurmak da görüntüyü kaydırır.
 - **Oyun kaseti:** Raftaki son kaset Dot, televizyona karşı bir raket oyunu. Beşe ilk ulaşan kazanır.
-- **Telefondan kumanda:** Kaset çalardaki kumanda düğmesi ekranda bir QR kod açar. Kodu okutan telefon kanalları, kasetleri, sesi ve ışığı yönetir.
+- **Kumanda:** Masanın köşesinde durur. Tıklayınca eline gelir, gövdesinden tutup taşırsın, taşırken sallanır. Aşağı bırakınca yerine döner. Her basışta televizyonun lambası yanıp söner.
+- **Telefondan kumanda:** Kumandanın üstündeki telefon tuşu ekranda bir QR kod açar. Kodu okutan telefon kanalları, kasetleri, sesi ve ışığı yönetir.
+- **Ses:** Açıkken televizyon hafifçe uğuldar ve cızırdar. Kapatınca ya da başka sekmeye geçince susar.
 
 ## Telefonda
 
@@ -57,6 +61,7 @@
 | `L` | Oda lambasını açar, kapatır |
 | `R` `F` | Basılı tut: geri ve ileri sarar |
 | `T` | Televizyona vurur |
+| `C` | Kumandayı eline alır, yerine bırakır |
 | `0` | Test kartı |
 | `Esc` | Kaseti çıkarır, pencereyi kapatır |
 | `?` | Yardım |
@@ -90,9 +95,9 @@ npm run build
 npm run serve:ssr:app
 ```
 
-Bilgisayarda `http://localhost:4000` adresini aç, kumanda tuşuna bas ve kodu telefonunla okut. QR kod bilgisayarının ağ adresini kendisi bulur, telefonun aynı ağda olması yeterli. Telefon açamazsa güvenlik duvarının Node.js'e özel ağlarda izin verdiğine bak.
+Bilgisayarda `http://localhost:4000` adresini aç, kumandayı eline al, üstündeki telefon tuşuna bas ve kodu telefonunla okut. QR kod bilgisayarının ağ adresini kendisi bulur, telefonun aynı ağda olması yeterli. Telefon açamazsa güvenlik duvarının Node.js'e özel ağlarda izin verdiğine bak.
 
-Sunucu yoksa (örneğin sadece statik dosyalar yayınlandıysa) aynı kumanda ekranın köşesinde açılır. Bağlantılar sunucunun belleğinde tutulduğu için yayında site **tek sunucu süreci** olarak çalışmalı. Birden fazla kopyada ya da sunucusuz barındırmada telefon televizyonu bulamayabilir.
+Sunucu yoksa (örneğin sadece statik dosyalar yayınlandıysa) telefon bağlanamaz, ekrandaki kumanda yine çalışır. Bağlantılar sunucunun belleğinde tutulduğu için yayında site **tek sunucu süreci** olarak çalışmalı. Birden fazla kopyada ya da sunucusuz barındırmada telefon televizyonu bulamayabilir.
 
 ## Nerede ne var
 
@@ -102,7 +107,7 @@ Sunucu yoksa (örneğin sadece statik dosyalar yayınlandıysa) aynı kumanda ek
 - `src/styles/tokens.css`: renkler, yazı tipleri, ekran zeminleri.
 - `src/app/components/channel-*`: her kanal kendi klasöründe.
 - `src/app/components/tape-scene`: kasetin ekrandan çıkıp cihaza girdiği ve geri döndüğü sahne.
-- `src/app/components/antenna`, `dot-game`, `crt-remote`, `remote-pad`: anten, oyun, QR kod ekranı ve telefondaki kumanda.
+- `src/app/components/antenna`, `dot-game`, `hand-remote`, `crt-remote`, `remote-pad`: anten, oyun, masadaki kumanda, QR kod ekranı ve telefondaki kumanda.
 - `src/app/services`: `reception` (anten), `tape-wind` (sarma), `set-fault` (vurma), `remote-link` (kumanda).
 - `src/remote-relay.ts`: telefonla televizyon arasındaki bağlantı.
 - `docs/media`: bu sayfadaki görseller ve video.
