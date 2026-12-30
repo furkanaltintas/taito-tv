@@ -48,7 +48,10 @@ type Failure = 'errUnavailable' | 'errRate' | 'errNetwork';
           <div class="field wide">
             <label for="message">{{ state.copy.contact.message }}</label>
             <p id="message-hint" class="soft">{{ state.copy.contact.messageHint }}</p>
-            <textarea id="message" rows="4" formControlName="message" [attr.aria-invalid]="invalid('message')" aria-describedby="message-hint message-error"></textarea>
+            <div class="sheet">
+              <textarea id="message" rows="5" [attr.maxlength]="limit" formControlName="message" [attr.aria-invalid]="invalid('message')" aria-describedby="message-hint message-error"></textarea>
+              <span aria-hidden="true">{{ form.controls.message.value.length }} / {{ limit }}</span>
+            </div>
             <p id="message-error" class="error">@if (invalid('message')) {{{ state.copy.contact.errMessage }}}</p>
           </div>
 
@@ -85,10 +88,19 @@ type Failure = 'errUnavailable' | 'errRate' | 'errNetwork';
     form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem clamp(1.5rem, 5cqw, 4rem); }
     .wide { grid-column: 1 / -1; }
     .field label, legend { font-weight: 750; }
-    .field input, textarea { display: block; width: 100%; min-height: 48px; padding: 0.4rem 0; border-bottom: 3px solid var(--on-screen); background: transparent; font-size: 1.1875rem; font-weight: 500; caret-color: var(--bone); transition: background 140ms, padding 140ms; }
-    .field input:hover, textarea:hover { background: rgb(255 255 255 / 0.1); }
-    .field input:focus, textarea:focus { outline: none; padding-inline: 0.75rem; background: var(--bone); }
-    textarea { resize: vertical; min-height: 96px; }
+    /* A field is a dark slot in the picture, like the mouth of the deck. Writing appears in it as on a tube. */
+    .field input, .sheet { border-radius: var(--radius-control); background: rgb(23 18 15 / 0.9); box-shadow: inset 0 3px 7px rgb(0 0 0 / 0.55), inset 0 0 0 2px var(--ink); color: var(--bone); caret-color: var(--ember); transition: background 160ms, box-shadow 160ms; }
+    .field input { display: block; width: 100%; height: 54px; margin-top: 0.375rem; padding: 0 1rem; }
+    .field input, textarea { font-size: 1.1875rem; font-weight: 500; }
+    .field input:hover, .sheet:hover { background: rgb(23 18 15 / 0.96); }
+    .field input:focus, .sheet:focus-within { outline: none; background: var(--ink); box-shadow: inset 0 3px 7px rgb(0 0 0 / 0.55), inset 0 0 0 2px var(--ink), 0 0 0 3px var(--bone); }
+    /* Browsers paint filled-in fields white or blue. */
+    .field input:autofill { -webkit-text-fill-color: var(--bone); caret-color: var(--ember); box-shadow: inset 0 0 0 40px var(--ink); }
+    /* The rules show how much room there is, and scroll with the text. */
+    .sheet { --line: 2.125rem; position: relative; margin-top: 0.625rem; padding-bottom: 2rem; }
+    textarea { display: block; width: 100%; min-height: calc(var(--line) * 5 + 0.5rem); max-height: 70cqh; padding: 0.5rem 1rem 0; resize: none; field-sizing: content; line-height: var(--line); background: repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), rgb(236 227 210 / 0.2) calc(var(--line) - 1px) var(--line)) 0 0.5rem local; }
+    textarea:focus { outline: none; }
+    .sheet span { position: absolute; right: 1rem; bottom: 0.5rem; font-size: 0.8125rem; font-weight: 600; font-variant-numeric: tabular-nums; color: #b3a998; pointer-events: none; }
     .error { min-height: 1.6em; padding-top: 0.25rem; font-size: 0.9375rem; font-weight: 750; }
 
     fieldset { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.5rem; margin-bottom: 1.25rem; }
@@ -120,6 +132,7 @@ export class ChannelContact {
   readonly state = inject(CrtState);
 
   readonly email = CONTACT_EMAIL;
+  readonly limit = LIMITS.message;
   readonly scopes = SCOPES;
   readonly timelines = TIMELINES;
 
