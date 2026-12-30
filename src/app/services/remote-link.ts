@@ -57,8 +57,11 @@ export class RemoteLink {
     try {
       const answer = await fetch('/api/remote', {method: 'POST'});
       if (!answer.ok) throw new Error(`Remote relay answered ${answer.status}`);
-      this.session = (await answer.json()) as {code: string; secret: string};
-      this.address.set(`${location.origin}/remote/${this.session.code}`);
+      const {lan, ...session} = (await answer.json()) as {code: string; secret: string; lan?: string};
+      this.session = session;
+      const port = location.port && `:${location.port}`;
+      const origin = lan ? `${location.protocol}//${lan}${port}` : location.origin;
+      this.address.set(`${origin}/remote/${session.code}`);
       this.listen(this.session);
       this.status.set('ready');
     } catch {

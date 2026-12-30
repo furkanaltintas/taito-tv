@@ -74,9 +74,17 @@ function allows(stamps: number[], windowMs: number, max: number): boolean {
   return true;
 }
 
-export const remoteRelay = Router();
+const router = Router();
 
-remoteRelay.post('/', (req, res) => {
+/** A phone cannot open "localhost", so a television opened there is told the computer's address on the network. */
+let nearby: string | undefined;
+
+export function remoteRelay(address?: string): Router {
+  nearby = address;
+  return router;
+}
+
+router.post('/', (req, res) => {
   const now = Date.now();
   for (const [ip, stamps] of created) {
     if (now - (stamps.at(-1) ?? 0) >= 60_000) created.delete(ip);
@@ -95,10 +103,11 @@ remoteRelay.post('/', (req, res) => {
   const session: Session = {secret, tv: null, phones: new Set(), state: null, abandoned: undefined, presses: []};
   sessions.set(code, session);
   abandon(code, session);
-  res.status(201).json({code, secret});
+  const lan = ['localhost', '127.0.0.1'].includes(req.hostname) ? nearby : undefined;
+  res.status(201).json({code, secret, lan});
 });
 
-remoteRelay.get('/:code/tv', (req, res) => {
+router.get('/:code/tv', (req, res) => {
   const [code, session] = find(req, res) ?? [];
   if (!code || !session) return;
   if (req.query['secret'] !== session.secret) {
@@ -116,7 +125,7 @@ remoteRelay.get('/:code/tv', (req, res) => {
   send(res, 'phones', session.phones.size);
 });
 
-remoteRelay.get('/:code/phone', (req, res) => {
+router.get('/:code/phone', (req, res) => {
   const [, session] = find(req, res) ?? [];
   if (!session) return;
   if (session.phones.size >= MAX_PHONES) {
@@ -132,7 +141,7 @@ remoteRelay.get('/:code/phone', (req, res) => {
   send(session.tv, 'phones', session.phones.size);
 });
 
-remoteRelay.post('/:code/press', (req, res) => {
+router.post('/:code/press', (req, res) => {
   const [, session] = find(req, res) ?? [];
   if (!session) return;
   const command = req.body?.command;
@@ -148,7 +157,7 @@ remoteRelay.post('/:code/press', (req, res) => {
   }
 });
 
-remoteRelay.post('/:code/state', (req, res) => {
+router.post('/:code/state', (req, res) => {
   const [, session] = find(req, res) ?? [];
   if (!session) return;
   if (req.get('x-remote-secret') !== session.secret) {

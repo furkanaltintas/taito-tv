@@ -9,6 +9,7 @@ import {randomBytes} from 'node:crypto';
 import {join} from 'node:path';
 import {PAGE_PATHS} from './app/app.routes';
 import {ContactResponse, EMAIL_PATTERN, LIMITS, SCOPES, TIMELINES} from './app/data/contact';
+import {lanAddresses} from './lan';
 import {remoteRelay} from './remote-relay';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
@@ -23,10 +24,13 @@ app.use(express.json({limit: '32kb'}));
 // NG_ALLOWED_HOSTS (comma separated) covers any extra custom domains.
 const rawAppUrl = process.env['APP_URL'];
 const appUrl = rawAppUrl && URL.canParse(rawAppUrl) ? new URL(rawAppUrl) : null;
+// Without a deployed address this runs on somebody's own computer, and a phone nearby may open it.
+const nearby = appUrl ? [] : lanAddresses();
 const allowedHosts = [
   'localhost',
   '127.0.0.1',
   ...(appUrl ? [appUrl.hostname] : []),
+  ...nearby,
   ...(process.env['NG_ALLOWED_HOSTS'] ?? '')
     .split(',')
     .map((host) => host.trim())
@@ -127,7 +131,7 @@ app.post('/api/contact', async (req, res) => {
   }
 });
 
-app.use('/api/remote', remoteRelay);
+app.use('/api/remote', remoteRelay(nearby[0]));
 
 function siteOrigin(req: express.Request): string {
   return appUrl?.origin ?? `${req.protocol}://${req.get('host')}`;

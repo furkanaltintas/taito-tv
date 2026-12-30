@@ -84,15 +84,16 @@ Hiçbir anahtar veya hesap gerekmez. Yayına alırken ayarlanacaklar `.env.examp
 
 ### Telefondan kumandayı denemek
 
-Kumanda sitenin kendi Express sunucusuyla çalışır, ayrı bir hesap ya da servis istemez. Bilgisayarında denerken telefon aynı ağda olmalı ve siteyi bilgisayarın ağ adresiyle açmalısın:
+Kumanda sitenin kendi Express sunucusuyla çalışır, ayrı bir hesap ya da servis istemez:
 
 ```bash
 npm run build
-NG_ALLOWED_HOSTS=192.168.1.20 npm run serve:ssr:app   # kendi ağ adresini yaz
-# PowerShell: $env:NG_ALLOWED_HOSTS="192.168.1.20"; npm run serve:ssr:app
+npm run serve:ssr:app
 ```
 
-Sonra bilgisayarda `http://192.168.1.20:4000` adresini aç. Bağlantılar sunucunun belleğinde tutulduğu için yayında site **tek sunucu süreci** olarak çalışmalı. Birden fazla kopyada ya da sunucusuz barındırmada telefon televizyonu bulamayabilir.
+Bilgisayarda `http://localhost:4000` adresini aç, kumanda tuşuna bas ve kodu telefonunla okut. QR kod bilgisayarının ağ adresini kendisi bulur, telefonun aynı ağda olması yeterli. Telefon açamazsa güvenlik duvarının Node.js'e özel ağlarda izin verdiğine bak.
+
+Sunucu yoksa (örneğin sadece statik dosyalar yayınlandıysa) aynı kumanda ekranın köşesinde açılır. Bağlantılar sunucunun belleğinde tutulduğu için yayında site **tek sunucu süreci** olarak çalışmalı. Birden fazla kopyada ya da sunucusuz barındırmada telefon televizyonu bulamayabilir.
 
 ## Nerede ne var
 
