@@ -3,13 +3,15 @@ import {ChangeDetectionStrategy, Component, OnDestroy, PLATFORM_ID, computed, ef
 import {RouterLink} from '@angular/router';
 import {PROJECTS} from '../../data/projects';
 import {CrtState} from '../../services/crt-state';
+import {TapeWind} from '../../services/tape-wind';
 import {Icon} from '../icon/icon';
 import {TapeSpine} from '../tape-spine/tape-spine';
+import {WindKey} from './wind-key';
 
 /** The deck plays projects: the open case study is the loaded tape. */
 @Component({
   selector: 'app-studio-deck',
-  imports: [Icon, RouterLink, TapeSpine],
+  imports: [Icon, RouterLink, TapeSpine, WindKey],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="deck" [attr.aria-label]="state.t().deck.label">
@@ -32,8 +34,10 @@ import {TapeSpine} from '../tape-spine/tape-spine';
         </a>
         <div class="transport">
           @if (target()) {
-            <a class="key" [routerLink]="['/work', neighbour(-1).id]" [attr.aria-label]="state.t().deck.prev"><app-icon name="prev" /></a>
-            <a class="key" [routerLink]="['/work', neighbour(1).id]" [attr.aria-label]="state.t().deck.next"><app-icon name="next" /></a>
+            <a class="key" [routerLink]="['/work', neighbour(-1).id]" [appWindKey]="-1" [attr.aria-label]="state.t().deck.prev"><app-icon name="prev" /></a>
+            <button type="button" class="key wind" [appWindKey]="-1" [class.down]="wind.direction() < 0" [attr.aria-label]="state.t().deck.rewind" [title]="state.t().deck.rewind"><app-icon name="rewind" /></button>
+            <button type="button" class="key wind" [appWindKey]="1" [class.down]="wind.direction() > 0" [attr.aria-label]="state.t().deck.forward" [title]="state.t().deck.forward"><app-icon name="forward" /></button>
+            <a class="key" [routerLink]="['/work', neighbour(1).id]" [appWindKey]="1" [attr.aria-label]="state.t().deck.next"><app-icon name="next" /></a>
             <a class="key" routerLink="/work" [attr.aria-label]="state.t().deck.eject"><app-icon name="eject" /></a>
           } @else {
             <a class="key load" [routerLink]="['/work', first.id]" [attr.aria-label]="state.t().deck.load"><app-icon name="play" /><span>{{ state.t().deck.load }}</span></a>
@@ -71,7 +75,7 @@ import {TapeSpine} from '../tape-spine/tape-spine';
     .transport, .switches { padding-top: 3px; }
     .bay { gap: 14px; min-width: 0; }
     /* The mouth is a little larger than the tape, so its dark sides show how deep it goes. */
-    .window { position: relative; display: block; width: 330px; height: 48px; padding: 4px 5px; border-radius: 4px; background: linear-gradient(#020202, #0c0d0c); box-shadow: 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px #000; color: var(--plate-muted); font-size: 0.875rem; perspective: 420px; }
+    .window { position: relative; display: block; flex: 0 1 330px; width: 330px; min-width: 0; height: 48px; padding: 4px 5px; border-radius: 4px; background: linear-gradient(#020202, #0c0d0c); box-shadow: 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px #000; color: var(--plate-muted); font-size: 0.875rem; perspective: 420px; }
     .tape-seat { position: relative; display: block; height: 100%; }
     .empty { position: absolute; inset: 0; display: grid; place-items: center; }
     app-tape-spine { transform: scale(0.965); filter: brightness(0.84); }
@@ -90,9 +94,13 @@ import {TapeSpine} from '../tape-spine/tape-spine';
     .counter app-icon { font-size: 0.875rem; }
     .load { white-space: nowrap; padding: 0 14px; font-size: 0.875rem; font-weight: 600; }
     .small-only { display: none; }
+    .key { flex: none; }
+    .down { transform: translateY(2px); background: #2b2e2b; box-shadow: 0 1px 0 #0c0d0c; color: #f3dc8f; }
+    @media (max-width: 1199px) { .counter { display: none; } }
 
     @media (max-width: 1023px) {
-      .counter { display: none; }
+      /* No room for wind keys here: previous and next wind when held. */
+      .wind { display: none; }
       .transport, .switches { padding-top: 0; }
       .deck { height: 68px; padding: 8px 10px 0; gap: 10px; }
       .key { min-width: 42px; }
@@ -116,6 +124,7 @@ import {TapeSpine} from '../tape-spine/tape-spine';
 })
 export class StudioDeck implements OnDestroy {
   readonly state = inject(CrtState);
+  readonly wind = inject(TapeWind);
   readonly first = PROJECTS[0];
 
   readonly tape = computed(() => PROJECTS.find((project) => project.id === this.state.tapeId()) ?? null);

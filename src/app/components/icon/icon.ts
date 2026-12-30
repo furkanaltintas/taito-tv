@@ -7,6 +7,7 @@ const PATHS = {
   close: 'M6 6l12 12M18 6L6 18',
   copy: 'M9 9h10v10H9zM15 9V5H5v10h4',
   eject: 'M6 14l6-7 6 7zM6 18h12',
+  forward: 'M4 6l8 6-8 6zM12 6l8 6-8 6z',
   help: 'M9 9a3 3 0 1 1 4.2 2.8c-.8.4-1.2 1-1.2 2.2M12 17.5v.01',
   lamp: 'M9 4h6l4 9H5zM12 13v6M8 20h8',
   next: 'M6 6l8 6-8 6zM17 6v12',
@@ -15,6 +16,7 @@ const PATHS = {
   power: 'M12 4v8M7.5 7a7 7 0 1 0 9 0',
   prev: 'M18 6l-8 6 8 6zM7 6v12',
   reset: 'M5 5v5h5M5.6 10A7 7 0 1 1 5 13',
+  rewind: 'M20 6l-8 6 8 6zM12 6l-8 6 8 6z',
   sound: 'M4 10v4h3.5L12 18V6L7.500 10zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11',
   soundOff: 'M4 10v4h3.5L12 18V6L7.500 10zM16 10l4 4M20 10l-4 4',
 } as const;
