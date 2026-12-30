@@ -5,6 +5,7 @@ import {filter} from 'rxjs';
 import {CHANNELS} from './data/channels';
 import {CrtState} from './services/crt-state';
 import {Reception} from './services/reception';
+import {SetFault} from './services/set-fault';
 import {ChannelAbout} from './components/channel-about/channel-about';
 import {ChannelContact} from './components/channel-contact/channel-contact';
 import {ChannelLost} from './components/channel-lost/channel-lost';
@@ -48,6 +49,7 @@ export class App {
   private readonly router = inject(Router);
   readonly state = inject(CrtState);
   private readonly reception = inject(Reception);
+  private readonly fault = inject(SetFault);
 
   /** Colour of the picture, which the bezel and the room pick up. */
   readonly ground = computed(() => (this.state.lost() || this.reception.hiddenStation() ? 'ink' : this.state.activeChannel().ground));
@@ -140,6 +142,8 @@ export class App {
       this.state.toggleMute();
     } else if (event.key === 'l' || event.key === 'L') {
       this.state.toggleLighting();
+    } else if (event.key === 't' || event.key === 'T') {
+      this.fault.knock();
     }
   }
 }
