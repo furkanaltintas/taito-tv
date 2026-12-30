@@ -13,6 +13,11 @@ import {WindKey} from './wind-key';
   selector: 'app-studio-deck',
   imports: [Icon, RouterLink, TapeSpine, WindKey],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(window:keydown)': 'onKeydown($event)',
+    '(window:keyup)': 'onKeyup($event)',
+    '(window:blur)': 'wind.stop()',
+  },
   template: `
     <section class="deck" [attr.aria-label]="state.t().deck.label">
       <div class="bay">
@@ -45,9 +50,9 @@ import {WindKey} from './wind-key';
         </div>
       </div>
 
-      <!-- Tape counter: runs while a tape plays, holds when motion is paused. -->
+      <!-- Tape counter: runs while a tape plays, races while it is wound, holds when motion is paused. -->
       <p class="counter" [class.lit]="tape() && state.poweredOn()" aria-hidden="true">
-        <app-icon [name]="spinning() ? 'play' : 'pause'" />{{ counter() }}
+        <app-icon [name]="wind.direction() < 0 ? 'rewind' : wind.direction() > 0 ? 'forward' : spinning() ? 'play' : 'pause'" />{{ counter() }}
       </p>
 
       <div class="switches">
@@ -154,12 +159,29 @@ export class StudioDeck implements OnDestroy {
     });
     effect(() => {
       clearInterval(this.timer);
-      if (isBrowser && this.spinning()) this.timer = setInterval(() => this.seconds.update((s) => s + 1), 1000);
+      if (!isBrowser) return;
+      const direction = this.wind.direction();
+      if (direction) {
+        this.timer = setInterval(() => this.seconds.update((s) => Math.max(0, s + direction * 7)), 60);
+      } else if (this.spinning()) {
+        this.timer = setInterval(() => this.seconds.update((s) => s + 1), 1000);
+      }
     });
   }
 
   ngOnDestroy(): void {
     clearInterval(this.timer);
+  }
+
+  /** R and F wind for as long as they are held. */
+  onKeydown(event: KeyboardEvent): void {
+    const direction = {r: -1, f: 1}[event.key.toLowerCase()] as -1 | 1 | undefined;
+    if (!direction || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (this.state.tapeId()) this.wind.start(direction);
+  }
+
+  onKeyup(event: KeyboardEvent): void {
+    if (/^[rf]$/i.test(event.key)) this.wind.stop();
   }
 
   neighbour(step: 1 | -1) {
