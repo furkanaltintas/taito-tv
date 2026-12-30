@@ -5,8 +5,10 @@ import {
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
 import express from 'express';
+import {randomBytes} from 'node:crypto';
 import {join} from 'node:path';
 import {PAGE_PATHS} from './app/app.routes';
+import {ContactResponse, EMAIL_PATTERN, LIMITS, SCOPES, TIMELINES} from './app/data/contact';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -40,8 +42,8 @@ app.use((req, res, next) => {
     [
       "default-src 'self'",
       "img-src 'self' data: blob:",
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "font-src 'self' https://fonts.gstatic.com data:",
+      "style-src 'self' 'unsafe-inline'",
+      "font-src 'self'",
       "script-src 'self' 'unsafe-inline'",
       "connect-src 'self'",
       "media-src 'self' data: blob:",
@@ -72,65 +74,56 @@ function sanitizeText(raw: unknown, maxLength: number): string {
   return cleaned.trim().slice(0, maxLength);
 }
 
-const VALID_SCOPES = new Set([
-  'Interactive Website',
-  'Brand & Motion System',
-  'Hardware / Product UI',
-  'Creative Direction',
-]);
-
-app.post('/api/contact', (req, res) => {
-  const clientIp = req.ip ?? 'local';
+app.post('/api/contact', async (req, res) => {
   const now = Date.now();
   for (const [ip, stamps] of submissionLog) {
     if (stamps.every((ts) => now - ts >= RATE_WINDOW_MS)) submissionLog.delete(ip);
   }
-  const recent = (submissionLog.get(clientIp) || []).filter((ts) => now - ts < RATE_WINDOW_MS);
-
+  const clientIp = req.ip ?? 'local';
+  const recent = (submissionLog.get(clientIp) ?? []).filter((ts) => now - ts < RATE_WINDOW_MS);
   if (recent.length >= RATE_MAX_REQUESTS) {
-    res.status(429).json({
-      ok: false,
-      error: 'Too many inquiries sent recently. Please wait a minute before trying again.',
+    res.status(429).json({error: 'rate-limited'});
+    return;
+  }
+
+  const name = sanitizeText(req.body?.name, LIMITS.name);
+  const email = sanitizeText(req.body?.email, LIMITS.email);
+  const message = sanitizeText(req.body?.message, LIMITS.message);
+  const {scope, timeline} = req.body ?? {};
+  if (
+    name.length < LIMITS.nameMin ||
+    !EMAIL_PATTERN.test(email) ||
+    message.length < LIMITS.messageMin ||
+    !SCOPES.includes(scope) ||
+    !TIMELINES.includes(timeline)
+  ) {
+    res.status(400).json({error: 'invalid'});
+    return;
+  }
+
+  submissionLog.set(clientIp, [...recent, now]);
+
+  // Never confirm a message that nobody will receive.
+  const webhook = process.env['CONTACT_WEBHOOK_URL'];
+  if (!webhook) {
+    res.status(503).json({error: 'not-configured'});
+    return;
+  }
+
+  const reference = `TT-${randomBytes(4).toString('hex').toUpperCase()}`;
+  try {
+    const delivery = await fetch(webhook, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({reference, receivedAt: new Date(now).toISOString(), name, email, scope, timeline, message}),
+      signal: AbortSignal.timeout(8000),
     });
-    return;
+    if (!delivery.ok) throw new Error(`Webhook answered ${delivery.status}`);
+    res.status(201).json({reference} satisfies ContactResponse);
+  } catch (error) {
+    console.error('Contact message was not delivered:', error);
+    res.status(502).json({error: 'not-delivered'});
   }
-
-  const name = sanitizeText(req.body?.name, 80);
-  const email = sanitizeText(req.body?.email, 120);
-  const scope = sanitizeText(req.body?.scope, 60);
-  const timeline = sanitizeText(req.body?.timeline, 40);
-  const message = sanitizeText(req.body?.message, 1500);
-
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-  if (name.length < 2) {
-    res.status(400).json({ok: false, error: 'Please enter your name (at least 2 characters).'});
-    return;
-  }
-  if (!emailPattern.test(email)) {
-    res.status(400).json({ok: false, error: 'Please provide a valid email address.'});
-    return;
-  }
-  if (!VALID_SCOPES.has(scope)) {
-    res.status(400).json({ok: false, error: 'Please choose a valid project scope.'});
-    return;
-  }
-  if (message.length < 12) {
-    res.status(400).json({ok: false, error: 'Please include a brief project note (at least 12 characters).'});
-    return;
-  }
-
-  recent.push(now);
-  submissionLog.set(clientIp, recent);
-
-  const referenceCode = `TT-${now.toString(36).slice(-6).toUpperCase()}`;
-
-  res.status(201).json({
-    ok: true,
-    reference: referenceCode,
-    receivedAt: new Date(now).toISOString(),
-    summary: {name, scope, timeline: timeline || 'Flexible'},
-  });
 });
 
 function siteOrigin(req: express.Request): string {
