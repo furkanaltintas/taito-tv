@@ -1,317 +1,227 @@
-import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
-import {MatIconModule} from '@angular/material/icon';
-import {CHANNELS, ChannelId} from '../../data/studio-data';
+import {ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, viewChild} from '@angular/core';
 import {CrtState} from '../../services/crt-state';
 import {CrtHelp} from '../crt-help/crt-help';
 import {CrtOverlay} from '../crt-overlay/crt-overlay';
 import {CrtTestCard} from '../crt-test-card/crt-test-card';
+import {Icon} from '../icon/icon';
 import {LedClock} from '../led-clock/led-clock';
 
 @Component({
   selector: 'app-crt-chassis',
-  imports: [MatIconModule, CrtOverlay, LedClock, CrtTestCard, CrtHelp],
+  imports: [CrtHelp, CrtOverlay, CrtTestCard, Icon, LedClock],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    class: 'flex min-h-0 w-full flex-1 flex-col justify-center',
-  },
   template: `
-    <div class="relative mx-auto flex min-h-0 w-full max-w-[1160px] flex-1 flex-col justify-center">
-      <!-- Signature resting curved dot-matrix LED digital clock on top right -->
-      <div class="absolute -top-5 right-4 z-30 origin-right scale-90 rotate-[2.5deg] sm:-top-6 sm:right-12 sm:scale-95 md:right-20">
-        <app-led-clock />
-      </div>
+    <svg width="0" height="0" class="absolute" aria-hidden="true">
+      <clipPath id="tube-shape" clipPathUnits="objectBoundingBox">
+        <path d="M.04 .024 Q.5 -.012 .96 .024 Q.984 .026 .987 .06 Q1.009 .5 .987 .94 Q.984 .974 .96 .976 Q.5 1.012 .04 .976 Q.016 .974 .013 .94 Q-.009 .5 .013 .06 Q.016 .026 .04 .024Z" />
+      </clipPath>
+    </svg>
 
-      <!-- Backlight wall bounce driven by active channel phosphor hue -->
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute -inset-4 -z-10 rounded-[32px] blur-3xl transition-colors duration-700"
-        [style.background]="state.poweredOn() ? state.activeChannel().glow : 'rgba(10,14,20,0)'"
-      ></div>
+    <div class="cabinet">
+      <app-led-clock class="clock" />
 
-      <!-- Main TV cabinet housing -->
-      <div
-        class="chassis-grain relative flex min-h-0 flex-1 flex-col rounded-[22px] border border-white/12 bg-[#1a1f26] p-2.5 shadow-[0_24px_60px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.1)] sm:p-3.5 lg:max-h-[calc(100dvh-218px)] lg:flex-row lg:gap-3.5 lg:p-4"
-      >
-        <!-- Left/Center CRT Tube Recess & Screen Viewport -->
-        <div class="relative flex min-h-0 flex-1 flex-col rounded-[16px] border border-black/80 bg-[#0d1015] p-2 shadow-[inset_0_6px_18px_rgba(0,0,0,0.92),inset_0_0_0_1px_rgba(255,255,255,0.04)] sm:p-2.5">
-          <!-- Screen bezel glass aperture -->
-          <div
-            class="relative aspect-[16/11] min-h-0 w-full flex-1 overflow-hidden rounded-[16px] bg-[#06090d] shadow-[inset_0_0_32px_rgba(0,0,0,0.95)] sm:aspect-[16/10] lg:aspect-auto lg:h-full"
-          >
-            <!-- Powered-on inner content container with brightness & degauss transform -->
+      <div class="well" [class.lit]="state.poweredOn()">
+        <div class="tube glass">
+          @if (state.poweredOn() || state.powerTransition() === 'off') {
             <div
-              class="relative h-full w-full overflow-hidden transition-[filter] duration-150"
-              [style.filter]="screenFilter()"
-              [class.crt-beam-off]="state.powerTransition() === 'off'"
-              [class.crt-beam-on]="state.powerTransition() === 'on' || state.booting()"
-              [class.crt-degauss-active]="state.degaussing()"
+              class="picture"
+              [style.filter]="brightness()"
+              [class.tube-on]="state.powerTransition() !== 'off'"
+              [class.tube-off]="state.powerTransition() === 'off'"
             >
-              @if (state.poweredOn() || state.powerTransition() === 'off') {
-                <div
-                  class="relative z-10 h-full w-full overflow-y-auto crt-scroll"
-                  [class.crt-channel-enter]="!state.switching() && !state.booting() && !state.testCardActive()"
-                  [attr.data-channel]="state.activeChannelId()"
+              <div class="h-full" [class.degauss]="state.degaussing()">
+                <main
+                  #screen
+                  id="screen"
+                  tabindex="-1"
+                  class="screen"
+                  [class.channel-lock]="state.switching()"
+                  [inert]="state.helpOpen()"
                 >
-                  @if (state.booting()) {
-                    <app-crt-test-card [isBoot]="true" />
-                  } @else if (state.testCardActive()) {
-                    <app-crt-test-card [isBoot]="false" />
+                  @if (state.testCardActive()) {
+                    <app-crt-test-card />
                   } @else {
                     <ng-content />
                   }
-                </div>
-
+                </main>
                 @if (state.helpOpen()) {
                   <app-crt-help />
                 }
-
-                <app-crt-overlay
-                  [mode]="state.displayMode()"
-                  [switching]="state.switching()"
-                />
-              } @else {
-                <!-- Powered off phosphor standby screen -->
-                <div class="flex h-full flex-col items-center justify-center gap-4 bg-[#070a0e] px-6 text-center">
-                  <p class="font-mono text-xs tracking-wider text-slate-400">{{ state.copy().standby.label }}</p>
-                  <p class="font-display text-xl font-bold text-slate-200">{{ state.copy().standby.title }}</p>
-                  <button
-                    type="button"
-                    (click)="state.togglePower()"
-                    class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/10 whitespace-nowrap shrink-0"
-                  >
-                    <mat-icon class="text-[18px]">power_settings_new</mat-icon>
-                    <span>{{ state.copy().standby.powerOn }}</span>
-                  </button>
-                </div>
-              }
+                <app-crt-overlay [mode]="state.displayMode()" [switching]="state.switching()" />
+              </div>
             </div>
-          </div>
-
-          <!-- Bezel bottom maker plate -->
-          <div class="mt-2 flex shrink-0 items-center justify-between px-2 font-mono text-[10px] text-slate-400">
-            <span class="tracking-widest text-slate-300">TAITO · PVM-21</span>
-            <span class="tabular-nums">
-              {{ state.testCardActive() ? 'CH 00 · ' + state.copy().osd.testCard : 'CH ' + state.activeChannel().number + ' · ' + state.copy().subtitles[state.activeChannelId()] }}
-            </span>
-          </div>
-        </div>
-
-        <!-- Right Physical Control Panel (Desktop) -->
-        <aside
-          aria-label="Monitor hardware controls"
-          class="hidden w-[154px] shrink-0 flex-col justify-between overflow-y-auto rounded-[12px] border border-black/70 bg-[#14181e] p-3 shadow-[inset_0_2px_10px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.05)] lg:flex"
-        >
-          <!-- Top: Power Button + Real Stateful LED -->
-          <div class="flex items-center justify-between border-b border-white/[0.06] pb-2.5">
-            <button
-              type="button"
-              (click)="state.togglePower()"
-              class="flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-gradient-to-b from-[#2a313a] to-[#171b21] text-slate-200 shadow-[0_3px_8px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.12)] transition-transform active:translate-y-[1px] hover:border-white/25"
-              [attr.aria-pressed]="state.poweredOn()"
-              aria-label="Toggle monitor power"
-              title="Power (P)"
-            >
-              <mat-icon class="text-[17px]" [style.color]="state.poweredOn() ? state.activeChannel().accent : '#64748b'">
-                power_settings_new
-              </mat-icon>
+          } @else {
+            <button type="button" class="standby" (click)="state.togglePower()" [attr.aria-label]="state.t().tv.powerOn">
+              <i></i>
+              <span>{{ state.t().tv.offHint }}</span>
             </button>
-            <div class="flex flex-col items-end">
-              <span class="font-mono text-[10px] tracking-wider text-slate-400">Power</span>
-              <span
-                class="mt-0.5 flex items-center gap-1.5 font-mono text-[10px]"
-                [style.color]="state.poweredOn() ? '#e2e8f0' : '#64748b'"
-              >
-                <span
-                  class="h-2 w-2 rounded-full transition-colors duration-200"
-                  [style.backgroundColor]="state.poweredOn() ? state.activeChannel().accent : '#334155'"
-                  [style.boxShadow]="state.poweredOn() ? '0 0 8px ' + state.activeChannel().accent : 'none'"
-                  aria-hidden="true"
-                ></span>
-                {{ state.poweredOn() ? 'On' : 'Off' }}
-              </span>
-            </div>
-          </div>
-
-          <!-- Rotary Dials -->
-          <div class="flex flex-col items-center gap-2.5 py-2">
-            <!-- Channel Rotary Dial -->
-            <div class="flex w-full flex-col items-center">
-              <button
-                type="button"
-                (click)="state.stepChannel(1)"
-                class="group relative flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#0b0e12] bg-gradient-to-br from-[#343c47] via-[#1c2128] to-[#0f1318] shadow-[0_6px_14px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.2)] transition-transform hover:scale-[1.03] active:scale-[0.98]"
-                aria-label="Step to next channel"
-                title="Channel Dial (click or press 1-5)"
-              >
-                <span
-                  class="relative flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#1a1f26] transition-transform duration-300 ease-out"
-                  [style.transform]="'rotate(' + state.activeChannel().dialAngle + 'deg)'"
-                >
-                  <span class="h-full w-1.5 rounded-full bg-gradient-to-b from-[#cfd6df] to-[#687382]"></span>
-                  <span
-                    class="absolute top-1 h-2 w-1 rounded-full"
-                    [style.backgroundColor]="state.activeChannel().accent"
-                  ></span>
-                </span>
-              </button>
-              <div class="mt-1 flex w-full items-center justify-between px-1 font-mono text-[10px] text-slate-400">
-                <span>Ch</span>
-                <span class="tabular-nums text-slate-200">{{ state.activeChannel().number }} / 05</span>
-              </div>
-              <div class="mt-1 flex items-center gap-1">
-                <button
-                  type="button"
-                  (click)="state.stepChannel(-1)"
-                  class="flex h-6 w-7 items-center justify-center rounded border border-white/10 bg-white/[0.03] text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
-                  aria-label="Previous channel"
-                >
-                  <mat-icon class="text-[14px]">chevron_left</mat-icon>
-                </button>
-                <button
-                  type="button"
-                  (click)="state.stepChannel(1)"
-                  class="flex h-6 w-7 items-center justify-center rounded border border-white/10 bg-white/[0.03] text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
-                  aria-label="Next channel"
-                >
-                  <mat-icon class="text-[14px]">chevron_right</mat-icon>
-                </button>
-              </div>
-            </div>
-
-            <!-- Display Mode Rotary Dial -->
-            <div class="flex w-full flex-col items-center">
-              <button
-                type="button"
-                (click)="state.cycleDisplayMode()"
-                class="relative flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#0b0e12] bg-gradient-to-br from-[#2d3540] via-[#191e24] to-[#0f1318] shadow-[0_5px_12px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.16)] transition-transform hover:scale-[1.03] active:scale-[0.98]"
-                aria-label="Cycle scanline display mode"
-                title="Display Mode (Crisp, Classic, Broadcast)"
-              >
-                <span
-                  class="relative flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#181d23] transition-transform duration-300 ease-out"
-                  [style.transform]="'rotate(' + state.displayModeMeta().dialAngle + 'deg)'"
-                >
-                  <span class="absolute top-1 h-2 w-1 rounded-full bg-[#e2e8f0]"></span>
-                </span>
-              </button>
-              <div class="mt-1 flex w-full items-center justify-between px-1 font-mono text-[10px] text-slate-400">
-                <span>Tube</span>
-                <span class="text-slate-200">{{ state.displayModeMeta().label }}</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Acoustic Speaker Louver Grille -->
-          <div aria-hidden="true" class="my-1 flex flex-col gap-1 rounded-md border border-black/60 bg-[#0d1014] p-2">
-            @for (slot of louvers; track slot) {
-              <div class="h-[2.5px] w-full rounded-full bg-black shadow-[0_1px_0_rgba(255,255,255,0.06)]"></div>
-            }
-          </div>
-
-          <!-- Bottom: Brightness Vertical Fader + Audio Mute -->
-          <div class="mt-1.5 flex flex-col gap-2 border-t border-white/[0.06] pt-2.5">
-            <div class="flex flex-col gap-1">
-              <div class="flex items-center justify-between font-mono text-[10px] text-slate-400">
-                <label for="brightness-fader">Lum</label>
-                <span class="tabular-nums text-slate-200">{{ state.brightness() }}%</span>
-              </div>
-              <input
-                id="brightness-fader"
-                type="range"
-                min="65"
-                max="112"
-                [value]="state.brightness()"
-                (input)="onBrightnessInput($event)"
-                class="hardware-fader w-full"
-                aria-label="Screen brightness"
-              />
-            </div>
-
-            <div class="grid grid-cols-2 gap-1.5">
-              <button
-                type="button"
-                (click)="state.toggleMute()"
-                class="flex min-h-8 items-center justify-center gap-1 rounded border border-white/10 bg-white/[0.03] px-1.5 font-mono text-[10px] text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
-                [attr.aria-pressed]="!state.muted()"
-                [attr.aria-label]="state.muted() ? 'Unmute dial sound effects' : 'Mute dial sound effects'"
-              >
-                <mat-icon class="text-[13px]">{{ state.muted() ? 'volume_off' : 'volume_up' }}</mat-icon>
-                <span>{{ state.muted() ? 'Mute' : 'Sfx' }}</span>
-              </button>
-              <button
-                type="button"
-                (click)="state.triggerDegauss()"
-                class="flex min-h-8 items-center justify-center gap-1 rounded border border-white/10 bg-white/[0.03] px-1.5 font-mono text-[10px] text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
-                aria-label="Degauss CRT screen"
-              >
-                <mat-icon class="text-[13px]">waves</mat-icon>
-                <span>Degs</span>
-              </button>
-            </div>
-          </div>
-        </aside>
-
-        <!-- Mobile/Tablet Compact Tactile Hardware Strip -->
-        <div
-          aria-label="Monitor channel controls"
-          class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-black/70 bg-[#14181e] p-2.5 lg:hidden"
-        >
-          <div class="flex items-center gap-1.5 overflow-x-auto">
-            @for (ch of channels; track ch.id) {
-              <button
-                type="button"
-                (click)="selectCh(ch.id)"
-                class="min-h-11 rounded-lg px-3 font-mono text-xs transition-colors whitespace-nowrap shrink-0"
-                [class]="state.activeChannelId() === ch.id
-                  ? 'bg-white/15 text-white font-semibold'
-                  : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'"
-                [style.borderBottom]="state.activeChannelId() === ch.id ? '2px solid ' + ch.accent : '2px solid transparent'"
-              >
-                {{ ch.number }} · {{ ch.label }}
-              </button>
-            }
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button
-              type="button"
-              (click)="state.cycleDisplayMode()"
-              class="flex min-h-11 items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-3 font-mono text-xs text-slate-200 whitespace-nowrap shrink-0"
-              aria-label="Cycle scanline display mode"
-            >
-              <mat-icon class="text-[16px]">tune</mat-icon>
-              <span>{{ state.displayModeMeta().label }}</span>
-            </button>
-            <button
-              type="button"
-              (click)="state.togglePower()"
-              class="flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-slate-200 shrink-0"
-              aria-label="Toggle monitor power"
-            >
-              <mat-icon class="text-[18px]" [style.color]="state.poweredOn() ? state.activeChannel().accent : '#64748b'">
-                power_settings_new
-              </mat-icon>
-            </button>
-          </div>
+          }
         </div>
       </div>
+
+      <aside class="panel" [attr.aria-label]="state.t().tv.controls">
+        <div class="control">
+          <button
+            type="button"
+            class="dial dial-large"
+            (click)="state.stepChannel(1)"
+            (wheel)="onDialWheel($event)"
+            [attr.aria-label]="state.t().tv.nextChannel"
+          >
+            <span [style.transform]="'rotate(' + state.activeChannel().dialAngle + 'deg)'"></span>
+          </button>
+          <p>{{ state.t().tv.channel }} {{ state.lost() ? '--' : +state.activeChannel().number }}</p>
+        </div>
+
+        <div class="control">
+          <button
+            type="button"
+            class="dial"
+            (click)="state.cycleDisplayMode()"
+            [attr.aria-label]="state.t().tv.picture + ': ' + pictureLabel()"
+          >
+            <span [style.transform]="'rotate(' + state.displayModeMeta().dialAngle + 'deg)'"></span>
+          </button>
+          <p>{{ state.t().tv.picture }}: {{ pictureLabel() }}</p>
+        </div>
+
+        <div class="control">
+          <input
+            id="brightness"
+            type="range"
+            min="65"
+            max="110"
+            class="fader"
+            [value]="state.brightness()"
+            (input)="onBrightness($event)"
+          />
+          <label for="brightness">{{ state.t().tv.brightness }}</label>
+        </div>
+
+        <div class="louvres" aria-hidden="true"></div>
+
+        <button type="button" class="key w-full text-[0.8125rem]" (click)="state.triggerDegauss()">
+          {{ state.t().tv.degauss }}
+        </button>
+        <button
+          type="button"
+          class="key power w-full text-[0.8125rem]"
+          (click)="state.togglePower()"
+          [attr.aria-pressed]="state.poweredOn()"
+        >
+          <i [class.on]="state.poweredOn()"></i>{{ state.t().tv.power }}
+        </button>
+      </aside>
     </div>
+  `,
+  styles: `
+    :host { display: block; min-height: 0; }
+    .cabinet {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 148px;
+      gap: 18px;
+      height: 100%;
+      padding: 18px;
+      border-radius: var(--radius-cabinet);
+      background: linear-gradient(#2a2d2a, var(--plastic) 12%, var(--plastic-low));
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 30px 50px -10px rgb(0 0 0 / 0.7);
+    }
+    .clock { position: absolute; top: -26px; right: 148px; z-index: 5; rotate: 2deg; }
+
+    /* The bezel slopes in towards the glass and catches the light of the picture. */
+    .well {
+      min-height: 0;
+      padding: 12px;
+      border-radius: 20px;
+      background: var(--recess);
+      box-shadow: inset 0 3px 10px #000, 0 1px 0 rgb(255 255 255 / 0.07);
+      transition: background 500ms;
+    }
+    .well.lit { background: color-mix(in oklab, var(--light) 26%, var(--recess)); }
+    .tube { position: relative; container: tube / size; height: 100%; background: #070606; }
+    .picture { height: 100%; overflow: hidden; }
+    .screen { height: 100%; overflow-y: auto; overscroll-behavior: contain; background: var(--screen); outline: none; scrollbar-width: none; }
+    .screen::-webkit-scrollbar { display: none; }
+
+    .standby { display: grid; place-content: center; justify-items: center; gap: 20px; width: 100%; height: 100%; color: var(--plate-muted); }
+    .standby i { width: 14px; height: 14px; border-radius: 50%; background: var(--ember); transition: scale 200ms var(--ease-dial); }
+    .standby:hover i { scale: 1.8; }
+
+    .panel { display: flex; flex-direction: column; align-items: center; gap: 14px; min-height: 0; padding: 26px 0 4px; font-size: 0.8125rem; color: var(--plate-muted); }
+    .control { display: grid; justify-items: center; gap: 8px; width: 100%; text-align: center; }
+    .dial {
+      width: 60px;
+      height: 60px;
+      padding: 7px;
+      border-radius: 50%;
+      background: repeating-conic-gradient(#0d0e0d 0 4deg, #343834 4deg 9deg);
+      box-shadow: 0 5px 8px rgb(0 0 0 / 0.6);
+    }
+    .dial-large { width: 88px; height: 88px; padding: 9px; }
+    .dial span { position: relative; display: block; width: 100%; height: 100%; border-radius: 50%; background: linear-gradient(#3b3f3b, #232623); transition: transform 380ms var(--ease-dial); }
+    .dial span::after { content: ""; position: absolute; top: 8%; left: calc(50% - 2px); width: 4px; height: 34%; border-radius: 2px; background: var(--plate-text); }
+    .dial:hover span { background: linear-gradient(#474c47, #2a2e2a); }
+    .dial:active { scale: 0.97; }
+
+    .louvres { flex: 1; width: 100%; min-height: 0; background: repeating-linear-gradient(#0b0c0b 0 4px, #2b2e2b 4px 5px, transparent 5px 11px); }
+    .power i { width: 8px; height: 8px; border-radius: 50%; background: #4a2a1c; }
+    .power i.on { background: var(--ember); }
+
+    .fader { width: 100%; height: 28px; appearance: none; background: transparent; cursor: pointer; }
+    .fader::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--recess); box-shadow: 0 1px 0 rgb(255 255 255 / 0.1); }
+    .fader::-moz-range-track { height: 4px; border-radius: 2px; background: var(--recess); }
+    .fader::-webkit-slider-thumb { appearance: none; width: 14px; height: 26px; margin-top: -11px; border: 0; border-radius: 2px; background: linear-gradient(90deg, #cfc7b7 0 44%, #4b463e 44% 56%, #cfc7b7 56%); }
+    .fader::-moz-range-thumb { width: 14px; height: 26px; border: 0; border-radius: 2px; background: linear-gradient(90deg, #cfc7b7 0 44%, #4b463e 44% 56%, #cfc7b7 56%); }
+
+    @media (max-height: 780px) {
+      .louvres { visibility: hidden; }
+      .panel { gap: 8px; padding-top: 18px; }
+      .dial-large { width: 68px; height: 68px; }
+      .dial:not(.dial-large) { width: 48px; height: 48px; }
+    }
+    @media (max-width: 1023px) {
+      .cabinet { grid-template-columns: minmax(0, 1fr); padding: 8px; }
+      .well { padding: 6px; border-radius: 14px; }
+      .panel, .clock { display: none; }
+    }
   `,
 })
 export class CrtChassis {
   readonly state = inject(CrtState);
-  readonly channels = CHANNELS;
-  readonly louvers = [1, 2, 3, 4, 5, 6];
+  private readonly screen = viewChild<ElementRef<HTMLElement>>('screen');
+  private wheelReady = true;
 
-  screenFilter(): string {
-    return `brightness(${this.state.brightness() / 100})`;
+  readonly brightness = computed(() =>
+    this.state.brightness() === 100 ? null : `brightness(${this.state.brightness() / 100})`,
+  );
+  readonly pictureLabel = computed(() => this.state.t().tv.pictureModes[this.state.displayMode()]);
+
+  constructor() {
+    // A new page starts at the top, and focus follows if the link that led here is gone.
+    effect(() => {
+      this.state.activeChannelId();
+      this.state.projectId();
+      const el = this.screen()?.nativeElement;
+      if (!el?.isConnected || !el.scrollTo) return;
+      el.scrollTo(0, 0);
+      setTimeout(() => {
+        if (document.activeElement === document.body && this.state.hasNavigated) {
+          el.focus({preventScroll: true});
+        }
+      });
+    });
   }
 
-  onBrightnessInput(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    this.state.setBrightness(Number(input.value));
+  onBrightness(event: Event): void {
+    this.state.setBrightness(Number((event.target as HTMLInputElement).value));
   }
 
-  selectCh(id: ChannelId): void {
-    this.state.selectChannel(id);
+  onDialWheel(event: WheelEvent): void {
+    event.preventDefault();
+    if (!this.wheelReady || Math.abs(event.deltaY) < 4) return;
+    this.wheelReady = false;
+    setTimeout(() => (this.wheelReady = true), 350);
+    this.state.stepChannel(event.deltaY > 0 ? 1 : -1);
   }
 }
