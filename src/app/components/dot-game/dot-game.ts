@@ -1,5 +1,5 @@
 import {isPlatformBrowser} from '@angular/common';
-import {ChangeDetectionStrategy, Component, ElementRef, OnDestroy, PLATFORM_ID, afterNextRender, computed, inject, signal, viewChild} from '@angular/core';
+import {ChangeDetectionStrategy, Component, ElementRef, OnDestroy, PLATFORM_ID, afterNextRender, computed, effect, inject, signal, viewChild} from '@angular/core';
 import {CrtState} from '../../services/crt-state';
 import {RemoteLink} from '../../services/remote-link';
 import {SoundFx} from '../../services/sound-fx';
@@ -64,14 +64,38 @@ export class DotGame implements OnDestroy {
   private wanted = BREADTH / 2;
   private trail: {along: number; across: number}[] = [];
   private frame = 0;
+  private sizes: ResizeObserver | null = null;
+  private box = {width: 0, height: 0};
   private last = 0;
 
   constructor() {
-    afterNextRender(() => this.loop(performance.now()));
+    effect(() => this.state.gameOn.set(this.phase() === 'playing'));
+    afterNextRender(() => {
+      // Reading the size on every frame would make the browser lay the page out again each time.
+      this.sizes = new ResizeObserver(() => this.fit());
+      this.sizes.observe(this.court().nativeElement);
+      this.fit();
+      this.loop(performance.now());
+    });
   }
 
   ngOnDestroy(): void {
+    this.state.gameOn.set(false);
+    this.sizes?.disconnect();
     if (this.isBrowser) cancelAnimationFrame(this.frame);
+  }
+
+  /** Matches the drawing to the tube. Up to one and a half dots per pixel: more costs time and shows nothing on flat shapes. */
+  private fit(): void {
+    const canvas = this.court().nativeElement;
+    const {clientWidth: width, clientHeight: height} = canvas;
+    if (!width || !height) return;
+    const ratio = Math.min(window.devicePixelRatio, 1.5);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    this.box = {width, height};
+    this.upright.set(height > width);
+    this.draw();
   }
 
   begin(): void {
@@ -98,10 +122,13 @@ export class DotGame implements OnDestroy {
   }
 
   private loop(now: number): void {
-    const seconds = Math.min(0.033, Math.max(0, now - this.last) / 1000);
+    // On a slow device the ball takes bigger steps instead of slowing down.
+    const seconds = Math.min(0.1, Math.max(0, now - this.last) / 1000);
     this.last = now;
-    if (this.phase() === 'playing' && this.state.poweredOn() && !this.state.helpOpen() && !this.remote.panelOpen()) this.advance(seconds);
-    this.draw();
+    if (this.phase() === 'playing' && this.state.poweredOn() && !this.state.helpOpen() && !this.remote.panelOpen()) {
+      this.advance(seconds);
+      this.draw();
+    }
     this.frame = requestAnimationFrame((next) => this.loop(next));
   }
 
@@ -129,15 +156,9 @@ export class DotGame implements OnDestroy {
   private draw(): void {
     const canvas = this.court().nativeElement;
     const ctx = canvas.getContext('2d');
-    const width = canvas.clientWidth;
-    const height = canvas.clientHeight;
-    if (!ctx || !width || !height) return;
-    const ratio = Math.min(window.devicePixelRatio, 2);
-    if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
-      this.upright.set(height > width);
-    }
+    const {width, height} = this.box;
+    if (!ctx || !width) return;
+    const ratio = canvas.width / width;
     const upright = height > width;
     const unit = (upright ? width : height) / BREADTH;
     this.match.length = (upright ? height : width) / unit;

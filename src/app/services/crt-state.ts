@@ -60,6 +60,8 @@ export class CrtState {
   // Subtle normalized pointer coordinates for glass & wall parallax (-1 to 1)
   readonly pointerX = signal(0);
   readonly pointerY = signal(0);
+  /** A game is on: the room holds still, so every frame goes to the picture. */
+  readonly gameOn = signal(false);
 
   readonly t = computed<Copy>(() => COPY[this.lang()]);
 
