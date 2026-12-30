@@ -88,19 +88,20 @@ type Failure = 'errUnavailable' | 'errRate' | 'errNetwork';
     form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem clamp(1.5rem, 5cqw, 4rem); }
     .wide { grid-column: 1 / -1; }
     .field label, legend { font-weight: 750; }
-    /* A field is a dark slot in the picture, like the mouth of the deck. Writing appears in it as on a tube. */
-    .field input, .sheet { border-radius: var(--radius-control); background: rgb(23 18 15 / 0.9); box-shadow: inset 0 3px 7px rgb(0 0 0 / 0.55), inset 0 0 0 2px var(--ink); color: var(--bone); caret-color: var(--ember); transition: background 160ms, box-shadow 160ms; }
+    /* A field is the orange of the channel, two tones lighter, with the outline of the choices below it. */
+    .field { --sheet: #ff9f63; }
+    .field input, .sheet { border-radius: var(--radius-control); background: var(--sheet); box-shadow: inset 0 0 0 2px var(--ink), inset 0 4px 5px -1px rgb(90 25 0 / 0.3); color: var(--ink); caret-color: var(--ink); transition: background 160ms, box-shadow 160ms; }
     .field input { display: block; width: 100%; height: 54px; margin-top: 0.375rem; padding: 0 1rem; }
     .field input, textarea { font-size: 1.1875rem; font-weight: 500; }
-    .field input:hover, .sheet:hover { background: rgb(23 18 15 / 0.96); }
-    .field input:focus, .sheet:focus-within { outline: none; background: var(--ink); box-shadow: inset 0 3px 7px rgb(0 0 0 / 0.55), inset 0 0 0 2px var(--ink), 0 0 0 3px var(--bone); }
+    .field input:hover, .sheet:hover { background: #ffaa75; }
+    .field input:focus, .sheet:focus-within { outline: none; background: #ffb688; box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 3px var(--bone); }
     /* Browsers paint filled-in fields white or blue. */
-    .field input:autofill { -webkit-text-fill-color: var(--bone); caret-color: var(--ember); box-shadow: inset 0 0 0 40px var(--ink); }
+    .field input:autofill { -webkit-text-fill-color: var(--ink); caret-color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 40px var(--sheet); }
     /* The rules show how much room there is, and scroll with the text. */
     .sheet { --line: 2.125rem; position: relative; margin-top: 0.625rem; padding-bottom: 2rem; }
-    textarea { display: block; width: 100%; min-height: calc(var(--line) * 5 + 0.5rem); max-height: 70cqh; padding: 0.5rem 1rem 0; resize: none; field-sizing: content; line-height: var(--line); background: repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), rgb(236 227 210 / 0.2) calc(var(--line) - 1px) var(--line)) 0 0.5rem local; }
+    textarea { display: block; width: 100%; min-height: calc(var(--line) * 5 + 0.5rem); max-height: 70cqh; padding: 0.5rem 1rem 0; resize: none; field-sizing: content; line-height: var(--line); background: repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), rgb(23 18 15 / 0.2) calc(var(--line) - 1px) var(--line)) 0 0.5rem local; }
     textarea:focus { outline: none; }
-    .sheet span { position: absolute; right: 1rem; bottom: 0.5rem; font-size: 0.8125rem; font-weight: 600; font-variant-numeric: tabular-nums; color: #b3a998; pointer-events: none; }
+    .sheet span { position: absolute; right: 1rem; bottom: 0.5rem; font-size: 0.8125rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--on-screen-soft); pointer-events: none; }
     .error { min-height: 1.6em; padding-top: 0.25rem; font-size: 0.9375rem; font-weight: 750; }
 
     fieldset { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.5rem; margin-bottom: 1.25rem; }
