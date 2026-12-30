@@ -14,13 +14,25 @@ const LINES: Record<DisplayMode, number> = {crisp: 0, classic: 1, broadcast: 2};
   selector: 'app-crt-glass',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {'aria-hidden': 'true', '[class.plain]': 'plain()'},
-  template: `<canvas #glass></canvas>`,
+  template: `
+    <canvas #glass></canvas>
+    @if (plain()) {
+      <!-- Photographs of the same glass, in front of a picture and with the set off. -->
+      <img src="images/set/glass.webp" alt="" [class.gone]="!look().power" />
+      <img src="images/set/glass-off.webp" alt="" [class.gone]="look().power" />
+      @if (look().power && look().lines) {
+        <i [class.coarse]="look().lines === 2"></i>
+      }
+    }
+  `,
   styles: `
     :host { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
     canvas { width: 100%; height: 100%; }
-    /* Without WebGL the glass is a plain highlight. */
-    .plain canvas { display: none; }
-    :host(.plain) { background: linear-gradient(168deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.04) 19%, transparent 19.4%), radial-gradient(ellipse 74% 76% at 50% 48%, transparent 62%, rgb(24 8 0 / 0.16) 84%, rgb(16 5 0 / 0.4)), repeating-linear-gradient(rgb(20 10 5 / 0.13) 0 1px, transparent 1px 3px); }
+    :host(.plain) canvas { display: none; }
+    img, i { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; transition: opacity 400ms; }
+    .gone { opacity: 0; }
+    i { background: repeating-linear-gradient(rgb(0 0 0 / 0.13) 0 1px, transparent 1px 3px); }
+    .coarse { background: repeating-linear-gradient(rgb(0 0 0 / 0.27) 0 2px, transparent 2px 5px); }
   `,
 })
 export class CrtGlass implements OnDestroy {
@@ -39,7 +51,7 @@ export class CrtGlass implements OnDestroy {
   private lamp = 0;
 
   /** Everything the drawing depends on. */
-  private readonly look = computed(() => ({
+  readonly look = computed(() => ({
     eye: this.state.reducedMotion() ? ([0, 0] as const) : ([this.state.pointerX(), this.state.pointerY()] as const),
     power: this.state.poweredOn() && this.state.powerTransition() !== 'off' ? 1 : 0,
     lamp: this.state.lightingMode() === 'studio' ? 1 : 0,
