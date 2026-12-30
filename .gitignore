@@ -3,6 +3,7 @@
 # Env variables
 .env*
 
+
 # Compiled output
 /dist
 /tmp

@@ -1,4 +1,4 @@
-# Taito
+# Taito TV
 
 A portfolio website that lives inside a working television. You tune between channels, load projects as tapes, turn the antenna, wind the tape, and knock on the set when the picture slips. The last tape is a game. A remote lies on the desk, and your phone can be one too.
 
@@ -39,12 +39,6 @@ These scenes come from the tour video. Click any of them to open the full video.
 - **The remote:** It lies on the corner of the desk. Click it to pick it up, then drag it by its body. It swings as you carry it and goes back to its place when you drop it low. The lamp on the television blinks at every press.
 - **Your phone as the remote:** The phone key on the remote opens a QR code on the screen. The phone that scans it controls the channels, tapes, sound and light.
 - **Sound:** When it is on, the television hums and crackles softly. It goes quiet when you turn it off or switch to another tab.
-
-## On a phone
-
-| Home | Work | Project | Game | Remote |
-|---|---|---|---|---|
-| ![Home channel on a phone](docs/media/mobile-home.webp) | ![The tape shelf on a phone](docs/media/mobile-work.webp) | ![An open project on a phone](docs/media/mobile-project.webp) | ![The game Dot on a phone](docs/media/mobile-game.webp) | ![The remote on a phone](docs/media/mobile-remote.webp) |
 
 ## Highlights
 
