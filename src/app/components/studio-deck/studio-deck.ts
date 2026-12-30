@@ -16,13 +16,15 @@ import {TapeSpine} from '../tape-spine/tape-spine';
         <a
           class="window tape-slot"
           [class.open]="state.deckOpen()"
-          [class.nudge]="state.tapeId() && !state.deckOpen()"
           [routerLink]="target() ? null : ['/work', first.id]"
           [attr.aria-label]="target() ? null : state.t().deck.load"
         >
-          @if (tape(); as project) {
-            <app-tape-spine [project]="project" [spinning]="spinning()" />
-          } @else if (!state.deckOpen()) {
+          <span class="tape-seat">
+            @if (tape(); as project) {
+              <app-tape-spine [project]="project" />
+            }
+          </span>
+          @if (!tape() && !state.deckOpen()) {
             <span class="empty">{{ state.t().deck.empty }}</span>
           }
           <span class="flap" aria-hidden="true"></span>
@@ -58,23 +60,31 @@ import {TapeSpine} from '../tape-spine/tape-spine';
     </section>
   `,
   styles: `
-    .deck { display: flex; justify-content: space-between; gap: 24px; height: 68px; padding: 11px 18px 0; border-radius: 4px 4px 10px 10px; background: linear-gradient(#252825, var(--plastic-low) 30%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 18px 24px -6px rgb(0 0 0 / 0.7); }
+    .deck { display: flex; justify-content: space-between; gap: 24px; height: 74px; padding: 11px 18px 0; border-radius: 4px 4px 10px 10px; background: linear-gradient(#252825, var(--plastic-low) 30%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 18px 24px -6px rgb(0 0 0 / 0.7); }
     .bay, .transport, .switches { display: flex; gap: 8px; }
+    .transport, .switches { padding-top: 3px; }
     .bay { gap: 14px; min-width: 0; }
-    .window { position: relative; display: block; width: 330px; height: 42px; border-radius: 3px; background: #050606; color: var(--plate-muted); font-size: 0.875rem; perspective: 400px; }
-    .window::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; box-shadow: inset 0 3px 7px #000, inset 0 0 0 1px #000; pointer-events: none; }
-    .empty { display: grid; place-items: center; height: 100%; }
-    /* Smoked flap over the slot. It swings in to let a tape through. */
-    .flap { position: absolute; inset: 0; z-index: 2; border-radius: inherit; background: linear-gradient(rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.03) 45%, rgb(0 0 0 / 0.16) 46%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); transform-origin: 50% 0; transition: transform 220ms var(--ease-out); pointer-events: none; }
+    /* The mouth is a little larger than the tape, so its dark sides show how deep it goes. */
+    .window { position: relative; display: block; width: 330px; height: 48px; padding: 4px 5px; border-radius: 4px; background: linear-gradient(#020202, #0c0d0c); box-shadow: 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px #000; color: var(--plate-muted); font-size: 0.875rem; perspective: 420px; }
+    .tape-seat { position: relative; display: block; height: 100%; }
+    .empty { position: absolute; inset: 0; display: grid; place-items: center; }
+    app-tape-spine { transform: scale(0.965); filter: brightness(0.84); }
+    /* The mechanism pulls the tape the last few millimetres in. */
+    app-tape-spine { animation: seat 340ms cubic-bezier(0.5, 0, 0.2, 1); }
+    @keyframes seat { 0% { transform: none; filter: none; } 70% { transform: scale(0.955); } }
+    /* Shadow of the lip on the tape. */
+    .window::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; box-shadow: inset 0 9px 9px -4px rgb(0 0 0 / 0.85), inset 0 0 0 1px #000; pointer-events: none; }
+    .open::before { opacity: 0; }
+    /* Smoked flap over the mouth. It swings in to let a tape through. */
+    .flap { position: absolute; inset: 0; z-index: 2; border-radius: inherit; background: linear-gradient(rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.02) 9%, transparent 60%, rgb(255 255 255 / 0.03)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06); transform-origin: 50% 0; transition: transform 220ms var(--ease-out); pointer-events: none; }
     .open .flap { transform: rotateX(82deg); }
-    /* The tape drops the last few millimetres onto the spindles. */
-    .nudge app-tape-spine { animation: seat 260ms var(--ease-out); }
-    @keyframes seat { 0% { transform: translateY(-2px); } 45% { transform: translateY(2px); } }
+
     .load { white-space: nowrap; padding: 0 14px; font-size: 0.875rem; font-weight: 600; }
     .small-only { display: none; }
 
     @media (max-width: 1023px) {
-      .deck { height: 60px; padding: 8px 10px 0; gap: 10px; }
+      .transport, .switches { padding-top: 0; }
+      .deck { height: 68px; padding: 8px 10px 0; gap: 10px; }
       .key { min-width: 42px; }
       .small-only { display: inline-flex; }
       .help { display: none; }
@@ -83,9 +93,9 @@ import {TapeSpine} from '../tape-spine/tape-spine';
     }
     /* On a phone the slot gets its own row, so the tape still has somewhere to go. */
     @media (max-width: 639px) {
-      .deck { flex-wrap: wrap; height: 104px; gap: 8px 6px; }
+      .deck { flex-wrap: wrap; height: 112px; gap: 8px 6px; }
       .bay { display: contents; }
-      .window { flex: none; order: -1; width: 100%; height: 38px; }
+      .window { flex: none; order: -1; width: 100%; height: 48px; }
       .switches { gap: 6px; }
       .load { padding: 0 12px; }
     }

@@ -44,7 +44,12 @@ const pose = ({x = 0, y = 0, scale = 1, tilt = 0, turn = 0, roll = 0}: Pose): st
               <app-project-still [project]="project" [eager]="true" sizes="200px" />
               <p><b>{{ project.title }}</b><span>{{ project.kind[state.lang()] }}</span></p>
             </div>
-            <div class="reels"><i></i><i></i></div>
+            <div class="windows">
+            <span class="window full"><i></i></span>
+            <span class="moulding"></span>
+            <span class="window"><i></i></span>
+          </div>
+          <span class="screws"></span>
           </div>
           <app-tape-spine class="spine" [project]="project" />
         }
@@ -54,20 +59,45 @@ const pose = ({x = 0, y = 0, scale = 1, tilt = 0, turn = 0, roll = 0}: Pose): st
   styles: `
     :host { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; }
     .shade { position: absolute; inset: 0; background: #070808; opacity: 0; }
-    .cassette { --w: 330px; --d: 42px; --h: calc(var(--w) * 0.6); position: absolute; top: 0; left: 0; width: var(--w); height: var(--d); visibility: hidden; transform-style: preserve-3d; will-change: transform; }
+    .cassette { --w: 330px; --d: 40px; --h: calc(var(--w) * 0.55); position: absolute; top: 0; left: 0; width: var(--w); height: var(--d); visibility: hidden; transform-style: preserve-3d; will-change: transform; }
     .cassette > * { position: absolute; }
     .spine { inset: 0; }
 
-    .face { left: 0; bottom: 100%; display: grid; grid-template-rows: 1fr 36%; gap: 5%; width: 100%; height: var(--h); padding: 4% 5%; transform: rotateX(90deg); transform-origin: 50% 100%; border-radius: 8px 8px 2px 2px; background: linear-gradient(#37322e, #211e1b); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); }
-    .label { display: grid; grid-template-columns: 42% minmax(0, 1fr); min-height: 0; overflow: hidden; border-radius: 3px; background: var(--bone); color: var(--ink); }
+    /* Matt shell with a fine grain, a bevelled rim and a recess for the label. */
+    .face {
+      left: 0;
+      bottom: 100%;
+      display: grid;
+      grid-template-rows: 1fr 37%;
+      gap: 6%;
+      width: 100%;
+      height: var(--h);
+      padding: 4.5% 6.5% 4%;
+      transform: rotateX(90deg);
+      transform-origin: 50% 100%;
+      border-radius: 6px 6px 2px 2px;
+      background:
+        repeating-linear-gradient(115deg, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 3px),
+        linear-gradient(160deg, #3d3833, #26221f 45%, #1d1a17);
+      box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.13), inset 0 0 0 5px rgb(0 0 0 / 0.16), inset 0 0 0 6px rgb(255 255 255 / 0.05);
+    }
+    /* Same print as the spine: still on the left, title beside it, orange rule below. */
+    .label { display: grid; grid-template-columns: 42% minmax(0, 1fr); min-height: 0; overflow: hidden; border-radius: 2px; border-bottom: 4px solid var(--ember); background: linear-gradient(#f1e9d9, #e3d9c6); box-shadow: 0 0 0 2px #0f0e0c, 0 2px 0 2px rgb(255 255 255 / 0.09); color: var(--ink); }
     .label app-project-still { height: 100%; min-height: 0; }
-    .label p { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding: 8px 10px; font-size: 0.6875rem; font-weight: 600; line-height: 1.2; }
+    .label p { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding: 6px 10px; font-size: 0.6875rem; font-weight: 600; line-height: 1.2; }
     .label b { font-family: var(--font-display); font-size: calc(var(--w) * 0.082); font-weight: 850; font-stretch: 75%; line-height: 1; }
-    .reels { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 0 17%; border-radius: 4px; background: #0c0b0a; overflow: hidden; }
-    .reels i { height: 78%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #0c0b0a 0 16%, transparent 17%), repeating-conic-gradient(var(--bone) 0 14deg, #6d675d 14deg 60deg); box-shadow: 0 0 0 5px #3a2a20; }
-    .reels i:first-child { box-shadow: 0 0 0 15px #3a2a20; }
 
-    .side { top: 0; width: var(--h); height: 100%; background: #1a1715; }
+    /* Clear windows over the two spools. All the tape is still on the left one. */
+    .windows { display: grid; grid-template-columns: 1fr 26% 1fr; gap: 4%; min-height: 0; }
+    .window { position: relative; overflow: hidden; border-radius: 4px; background: #0a0908; box-shadow: inset 0 3px 6px #000, 0 0 0 1px #0a0908, 0 1px 0 1px rgb(255 255 255 / 0.12); }
+    .window i { position: absolute; top: 50%; left: 50%; height: 190%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; background: radial-gradient(circle, #0a0908 0 6%, transparent 6.5%), radial-gradient(circle, transparent 0 15%, #b9b0a0 15.5% 17.5%, transparent 18%), repeating-conic-gradient(#d9d0bf 0 12deg, #716a5f 12deg 60deg); mask: radial-gradient(circle, #000 0 17.5%, transparent 18%); }
+    .window::before { content: ""; position: absolute; top: 50%; left: 50%; height: 118%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; background: repeating-radial-gradient(circle, #2b1d15 0 1px, #3a281d 1px 2.5px); }
+    .window.full::before { height: 210%; }
+    .window::after { content: ""; position: absolute; inset: 0; background: linear-gradient(112deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.05) 34%, transparent 35%); }
+    .moulding { background: repeating-linear-gradient(#141210 0 2px, #37322d 2px 3px, #26221f 3px 6px) 50% / 100% 62% no-repeat; }
+    .screws { position: absolute; inset: 7px; background: radial-gradient(circle, #0c0b0a 0 1.2px, #4c463f 1.6px 3px, transparent 3.4px) 0 0 / 7px 7px no-repeat, radial-gradient(circle, #0c0b0a 0 1.2px, #4c463f 1.6px 3px, transparent 3.4px) 100% 0 / 7px 7px no-repeat, radial-gradient(circle, #0c0b0a 0 1.2px, #4c463f 1.6px 3px, transparent 3.4px) 0 100% / 7px 7px no-repeat, radial-gradient(circle, #0c0b0a 0 1.2px, #4c463f 1.6px 3px, transparent 3.4px) 100% 100% / 7px 7px no-repeat; }
+
+    .side { top: 0; width: var(--h); height: 100%; background: linear-gradient(transparent calc(50% - 1px), #0b0a09 calc(50% - 1px) 50%, #3a3530 50% calc(50% + 1px), transparent 0), linear-gradient(#2f2a26, #171513); }
     .left { left: 0; transform: rotateY(90deg); transform-origin: 0 50%; }
     .right { right: 0; transform: rotateY(-90deg); transform-origin: 100% 50%; }
   `,
@@ -111,7 +141,7 @@ export class TapeScene implements OnDestroy {
     const loaded = this.state.tapeId();
     if (loaded === wanted) return;
 
-    const slot = document.querySelector('.tape-slot')?.getBoundingClientRect();
+    const slot = document.querySelector('.tape-seat')?.getBoundingClientRect();
     if (!slot?.width || !this.state.tapeScenes()) {
       this.state.setTape(wanted);
       return;
@@ -224,10 +254,10 @@ export class TapeScene implements OnDestroy {
   /** Held up in front of the picture, as large as fits. */
   private hero(slot: DOMRect): {x: number; y: number; scale: number} {
     const tube = document.querySelector('.tube')?.getBoundingClientRect() ?? slot;
-    const scale = Math.min((tube.width * 0.84) / slot.width, (tube.height * 0.72) / (slot.width * 0.6), 1.9);
+    const scale = Math.min((tube.width * 0.84) / slot.width, (tube.height * 0.72) / (slot.width * 0.55), 1.9);
     return {
       x: tube.left + tube.width / 2 - slot.left - slot.width / 2,
-      y: tube.top + tube.height / 2 + slot.width * 0.3 * scale - slot.top,
+      y: tube.top + tube.height / 2 + slot.width * 0.275 * scale - slot.top,
       scale,
     };
   }
