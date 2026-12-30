@@ -17,18 +17,12 @@ import {LedClock} from '../led-clock/led-clock';
   imports: [Antenna, ChannelNight, CrtHelp, CrtOverlay, CrtRemote, CrtTestCard, LedClock],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <svg width="0" height="0" class="absolute" aria-hidden="true">
-      <clipPath id="tube-shape" clipPathUnits="objectBoundingBox">
-        <path d="M.04 .024 Q.5 -.012 .96 .024 Q.984 .026 .987 .06 Q1.009 .5 .987 .94 Q.984 .974 .96 .976 Q.5 1.012 .04 .976 Q.016 .974 .013 .94 Q-.009 .5 .013 .06 Q.016 .026 .04 .024Z" />
-      </clipPath>
-    </svg>
-
     <div #cabinet class="cabinet" (pointerdown)="onCabinet($event)">
       <app-antenna />
       <app-led-clock class="clock" />
 
       <div class="well" [class.lit]="state.poweredOn()">
-        <div class="tube glass">
+        <div class="tube">
           @if (state.poweredOn() || state.powerTransition() === 'off') {
             <div
               class="picture"
@@ -68,6 +62,9 @@ import {LedClock} from '../led-clock/led-clock';
               <span>{{ state.t().tv.offHint }}</span>
             </button>
           }
+          <svg class="bezel" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+            <path fill-rule="evenodd" d="M-.1-.1H1.1V1.1H-.1ZM.04 .024 Q.5 -.012 .96 .024 Q.984 .026 .987 .06 Q1.009 .5 .987 .94 Q.984 .974 .96 .976 Q.5 1.012 .04 .976 Q.016 .974 .013 .94 Q-.009 .5 .013 .06 Q.016 .026 .04 .024Z" />
+          </svg>
         </div>
       </div>
 
@@ -144,15 +141,21 @@ import {LedClock} from '../led-clock/led-clock';
 
     /* The bezel slopes in towards the glass and catches the light of the picture. */
     .well {
+      position: relative;
       min-height: 0;
       padding: 12px;
       border-radius: 20px;
-      background: var(--recess);
-      box-shadow: inset 0 3px 10px #000, 0 1px 0 rgb(255 255 255 / 0.07);
+      --rim: var(--recess);
+      background: var(--rim);
+      box-shadow: 0 1px 0 rgb(255 255 255 / 0.07);
       transition: background 500ms;
     }
-    .well.lit { background: color-mix(in oklab, var(--light) 26%, var(--recess)); }
-    .tube { position: relative; container: tube / size; height: 100%; background: #070606; cursor: auto; }
+    .well::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 3px 10px #000; pointer-events: none; }
+    .well.lit { --rim: color-mix(in oklab, var(--light) 26%, var(--recess)); }
+    .tube { position: relative; isolation: isolate; container: tube / size; height: 100%; background: #070606; cursor: auto; }
+    /* The barrel shape is laid over the picture: cutting the picture itself would cost a mask on every frame. */
+    .bezel { position: absolute; inset: 0; z-index: 21; width: 100%; height: 100%; pointer-events: none; }
+    .bezel path { fill: var(--rim); transition: fill 500ms; }
     .picture { height: 100%; overflow: hidden; }
     .screen { height: 100%; overflow-y: auto; overscroll-behavior: contain; background: var(--screen); outline: none; scrollbar-width: none; }
     .screen::-webkit-scrollbar { display: none; }

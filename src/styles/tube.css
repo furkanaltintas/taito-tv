@@ -55,6 +55,3 @@
 /* Every channel fills the tube and scales with it, not with the window. */
 .channel { min-height: 100%; background: var(--screen); color: var(--on-screen); --focus: var(--on-screen); padding: clamp(2rem, 5cqw, 3.75rem) clamp(1.5rem, 5cqw, 3.75rem); }
 .soft { color: var(--on-screen-soft); }
-
-/* Barrel-shaped glass. */
-.glass { clip-path: url(#tube-shape); }
