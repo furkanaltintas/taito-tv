@@ -1,6 +1,7 @@
 import {ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, signal, untracked, viewChild} from '@angular/core';
 import {CrtState} from '../../services/crt-state';
 import {MAX_ANGLE, Reception} from '../../services/reception';
+import {SoundFx} from '../../services/sound-fx';
 
 /** Rabbit ears on top of the set. Drag them, or focus them and use the arrow keys. */
 @Component({
@@ -50,6 +51,7 @@ import {MAX_ANGLE, Reception} from '../../services/reception';
 export class Antenna {
   readonly state = inject(CrtState);
   readonly reception = inject(Reception);
+  private readonly sfx = inject(SoundFx);
   private readonly ears = viewChild.required<ElementRef<HTMLElement>>('ears');
   readonly max = MAX_ANGLE;
   readonly held = signal(false);
@@ -68,6 +70,10 @@ export class Antenna {
       this.state.activeChannelId();
       this.state.projectId();
       untracked(() => this.reception.turn(0));
+    });
+    effect(() => {
+      const audible = this.state.poweredOn() && !this.state.muted();
+      this.sfx.setHiss(audible ? this.reception.snow() : 0);
     });
   }
 

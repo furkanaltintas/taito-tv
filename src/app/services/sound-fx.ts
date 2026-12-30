@@ -7,6 +7,7 @@ export class SoundFx {
   private ctx: AudioContext | null = null;
   private activeOsc: OscillatorNode | null = null;
   private activeGain: GainNode | null = null;
+  private hiss: GainNode | null = null;
 
   private ensureContext(): AudioContext | null {
     if (!isPlatformBrowser(this.platformId)) {
@@ -133,6 +134,33 @@ export class SoundFx {
     gain.connect(ctx.destination);
     osc.start(now);
     osc.stop(now + 0.48);
+  }
+
+  /** Snow you can hear. Runs until the level goes back to zero. */
+  setHiss(level: number): void {
+    if (level <= 0) {
+      if (this.hiss && this.ctx) this.hiss.gain.setTargetAtTime(0, this.ctx.currentTime, 0.04);
+      return;
+    }
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    if (!this.hiss) {
+      const buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 2600;
+      filter.Q.value = 0.5;
+      this.hiss = ctx.createGain();
+      this.hiss.gain.value = 0;
+      noise.connect(filter).connect(this.hiss).connect(ctx.destination);
+      noise.start();
+    }
+    this.hiss.gain.setTargetAtTime(level * 0.05, ctx.currentTime, 0.05);
   }
 
   /** The loading motor: a low hum that speeds up, then lets go. */
