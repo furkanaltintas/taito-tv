@@ -3,6 +3,7 @@ import {ChangeDetectionStrategy, Component, ElementRef, OnDestroy, PLATFORM_ID, 
 import {CrtState} from '../../services/crt-state';
 import {RemoteLink} from '../../services/remote-link';
 import {SoundFx} from '../../services/sound-fx';
+import {GAME} from '../../data/projects';
 import {BALL, BREADTH, DotMatch, INSET, PADDLE} from './dot-match';
 
 /** The game tape. On an upright screen the court turns with it, so the paddle stays under the thumb. */
@@ -54,7 +55,7 @@ export class DotGame implements OnDestroy {
   readonly upright = signal(false);
   readonly heading = computed(() => {
     const {game} = this.state.copy;
-    if (this.phase() !== 'over') return 'Nokta';
+    if (this.phase() !== 'over') return GAME.title;
     return this.score()[0] > this.score()[1] ? game.won : game.lost;
   });
 

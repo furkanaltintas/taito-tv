@@ -84,8 +84,8 @@ export const PROJECTS: readonly Project[] = [
 
 /** The last tape on the shelf is not a project: it plays you. */
 export const GAME: Tape = {
-  id: 'nokta',
-  title: 'Nokta',
+  id: 'dot',
+  title: 'Dot',
   year: '2026',
   still: null,
   drawing: 'court',
