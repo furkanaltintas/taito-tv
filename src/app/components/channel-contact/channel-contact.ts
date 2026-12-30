@@ -85,11 +85,10 @@ type Failure = 'errUnavailable' | 'errRate' | 'errNetwork';
   styles: `
     :host { display: block; min-height: 100%; }
     h1 { margin-bottom: clamp(1.75rem, 4.5cqw, 3rem); font-size: clamp(2.5rem, 9cqw, 6rem); font-stretch: 100%; }
-    form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem clamp(1.5rem, 5cqw, 4rem); }
+    form { --sheet: #ff9f63; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem clamp(1.5rem, 5cqw, 4rem); }
     .wide { grid-column: 1 / -1; }
     .field label, legend { font-weight: 750; }
     /* A field is the orange of the channel, two tones lighter, with the outline of the choices below it. */
-    .field { --sheet: #ff9f63; }
     .field input, .sheet { border-radius: var(--radius-control); background: var(--sheet); box-shadow: inset 0 0 0 2px var(--ink), inset 0 4px 5px -1px rgb(90 25 0 / 0.3); color: var(--ink); caret-color: var(--ink); transition: background 160ms, box-shadow 160ms; }
     .field input { display: block; width: 100%; height: 54px; margin-top: 0.375rem; padding: 0 1rem; }
     .field input, textarea { font-size: 1.1875rem; font-weight: 500; }
@@ -110,7 +109,7 @@ type Failure = 'errUnavailable' | 'errRate' | 'errNetwork';
     .choice input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
     .choice span { display: flex; align-items: center; min-height: 44px; padding: 0 0.875rem; border: 2px solid var(--on-screen); border-radius: var(--radius-control); font-weight: 600; transition: background 140ms; }
     .choice:hover span { background: rgb(255 255 255 / 0.18); }
-    .choice input:checked + span { background: var(--on-screen); color: var(--screen); }
+    .choice input:checked + span { background: var(--sheet); box-shadow: inset 0 0 0 1.5px var(--on-screen); }
     .choice input:focus-visible + span { outline: 3px solid var(--bone); outline-offset: 2px; }
 
     .failure { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 2rem; margin-bottom: 1rem; padding: 0.75rem 1.25rem; background: var(--ink); color: var(--bone); --focus: var(--bone); }
