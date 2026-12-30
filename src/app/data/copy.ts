@@ -36,6 +36,7 @@ const en = {
     lampOff: 'Turn the room light off',
     help: 'Keyboard shortcuts',
   },
+  antenna: {label: 'Antenna. Drag to tune.', clear: 'Clear picture', snowy: 'Snow', hidden: 'Channel 88'},
   osd: {sound: 'Sound', on: 'on', off: 'off', light: 'Light', motion: 'Motion', picture: 'Picture', brightness: 'Brightness', degauss: 'Degauss', lost: 'No signal', play: 'Play'},
   help: {
     title: 'Keyboard shortcuts',
@@ -178,6 +179,7 @@ const tr: Copy = {
     lampOff: 'Odanın ışığını söndür',
     help: 'Klavye kısayolları',
   },
+  antenna: {label: 'Anten. Ayarlamak için sürükle.', clear: 'Görüntü net', snowy: 'Görüntü karlı', hidden: 'Kanal 88'},
   osd: {sound: 'Ses', on: 'açık', off: 'kapalı', light: 'Işık', motion: 'Hareket', picture: 'Görüntü', brightness: 'Parlaklık', degauss: 'Degauss', lost: 'Sinyal yok', play: 'Oynat'},
   help: {
     title: 'Klavye kısayolları',

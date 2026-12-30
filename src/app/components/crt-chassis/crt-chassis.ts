@@ -1,5 +1,6 @@
 import {ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, viewChild} from '@angular/core';
 import {CrtState} from '../../services/crt-state';
+import {Antenna} from '../antenna/antenna';
 import {CrtHelp} from '../crt-help/crt-help';
 import {CrtOverlay} from '../crt-overlay/crt-overlay';
 import {CrtTestCard} from '../crt-test-card/crt-test-card';
@@ -7,7 +8,7 @@ import {LedClock} from '../led-clock/led-clock';
 
 @Component({
   selector: 'app-crt-chassis',
-  imports: [CrtHelp, CrtOverlay, CrtTestCard, LedClock],
+  imports: [Antenna, CrtHelp, CrtOverlay, CrtTestCard, LedClock],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <svg width="0" height="0" class="absolute" aria-hidden="true">
@@ -17,6 +18,7 @@ import {LedClock} from '../led-clock/led-clock';
     </svg>
 
     <div class="cabinet">
+      <app-antenna />
       <app-led-clock class="clock" />
 
       <div class="well" [class.lit]="state.poweredOn()">
