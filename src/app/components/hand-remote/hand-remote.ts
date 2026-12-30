@@ -269,7 +269,10 @@ export class HandRemote implements OnDestroy {
 
   /** One spring for each value. The swing comes from the sideways and upward speed. */
   private move(now: number): void {
-    const seconds = Math.min(0.032, Math.max(0.001, (now - this.last) / 1000));
+    const elapsed = Math.min(0.05, Math.max(0.001, (now - this.last) / 1000));
+    // Small steps: on a slow device one long step would overshoot and throw the remote out of the room.
+    const steps = Math.ceil(elapsed / 0.008);
+    const seconds = elapsed / steps;
     this.last = now;
     const {pose, speed, goal} = this;
     const still = this.state.reducedMotion();
@@ -277,8 +280,10 @@ export class HandRemote implements OnDestroy {
     for (let i = 0; i < 6; i++) {
       const swing = still ? 0 : i === 4 ? clamp(speed[0] / 90, 16) : i === 2 ? clamp(-speed[1] / 110, 14) : i === 3 ? clamp(speed[0] / 120, 14) : 0;
       const [pull, drag] = i < 2 && this.grip ? [900, 58] : i < 2 ? [150, 23] : [120, 15];
-      speed[i] += ((goal[i] + swing - pose[i]) * pull - speed[i] * drag) * seconds;
-      pose[i] += speed[i] * seconds;
+      for (let step = 0; step < steps; step++) {
+        speed[i] += ((goal[i] + swing - pose[i]) * pull - speed[i] * drag) * seconds;
+        pose[i] += speed[i] * seconds;
+      }
       const fine = i === 5 ? 0.0005 : 0.02;
       if (Math.abs(goal[i] - pose[i]) > fine || Math.abs(speed[i]) > fine * 10) busy = true;
     }
