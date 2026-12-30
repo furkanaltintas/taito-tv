@@ -9,6 +9,7 @@ import {randomBytes} from 'node:crypto';
 import {join} from 'node:path';
 import {PAGE_PATHS} from './app/app.routes';
 import {ContactResponse, EMAIL_PATTERN, LIMITS, SCOPES, TIMELINES} from './app/data/contact';
+import {remoteRelay} from './remote-relay';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -125,6 +126,8 @@ app.post('/api/contact', async (req, res) => {
     res.status(502).json({error: 'not-delivered'});
   }
 });
+
+app.use('/api/remote', remoteRelay);
 
 function siteOrigin(req: express.Request): string {
   return appUrl?.origin ?? `${req.protocol}://${req.get('host')}`;
