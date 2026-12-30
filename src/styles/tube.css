@@ -1,0 +1,44 @@
+/* Scanlines multiply over the picture, so flat colour stays flat between the lines. */
+.scan { mix-blend-mode: multiply; }
+.scan-crisp { opacity: 0; }
+.scan-classic { background: repeating-linear-gradient(rgb(20 10 5 / 0.13) 0 1px, transparent 1px 3px); }
+.scan-broadcast { background: repeating-linear-gradient(rgb(20 10 5 / 0.3) 0 2px, transparent 2px 5px); }
+
+/* Switching on: the dot becomes a line, the line becomes a picture. Switching off runs it backwards. */
+@keyframes tube-on {
+  0% { transform: scale(0.012, 0.018); border-radius: 50%; filter: brightness(2.4); }
+  35% { transform: scale(1, 0.012); border-radius: 0; filter: brightness(2.4); }
+  100% { transform: none; filter: none; }
+}
+@keyframes tube-off {
+  0% { transform: none; filter: none; }
+  55% { transform: scale(1, 0.012); border-radius: 0; filter: brightness(2.4); }
+  100% { transform: scale(0.012, 0.018); border-radius: 50%; filter: brightness(1.4); }
+}
+.tube-on { animation: tube-on 620ms cubic-bezier(0.7, 0, 0.2, 1) backwards; }
+.tube-off { animation: tube-off 420ms cubic-bezier(0.7, 0, 0.3, 1) forwards; }
+
+/* A new channel rolls vertically once before it locks. */
+@keyframes channel-lock {
+  0% { transform: translateY(-7%) scaleY(1.08); }
+  60% { transform: translateY(1.5%) scaleY(0.995); }
+  100% { transform: none; }
+}
+.channel-lock { animation: channel-lock 340ms var(--ease-out); }
+
+@keyframes degauss {
+  0%, 100% { transform: none; filter: none; }
+  20% { transform: translate(-8px, 3px) skewX(1.6deg) scale(1.02, 0.98); filter: hue-rotate(50deg); }
+  45% { transform: translate(6px, -2px) skewX(-1.1deg) scale(0.985, 1.015); filter: hue-rotate(-30deg); }
+  72% { transform: translate(-2px, 1px) skewX(0.4deg); filter: hue-rotate(12deg); }
+}
+.degauss { animation: degauss 600ms ease-out; }
+
+@keyframes reel { to { rotate: 360deg; } }
+
+/* Every channel fills the tube and scales with it, not with the window. */
+.channel { min-height: 100%; background: var(--screen); color: var(--on-screen); --focus: var(--on-screen); padding: clamp(1.5rem, 5cqw, 3.75rem); }
+.soft { color: var(--on-screen-soft); }
+
+/* Barrel-shaped glass. */
+.glass { clip-path: url(#tube-shape); }

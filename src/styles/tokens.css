@@ -1,0 +1,39 @@
+@import "@fontsource-variable/anybody/wdth.css";
+@import "@fontsource-variable/schibsted-grotesk/wght.css";
+
+/*
+ * Palette from the studio poster: charcoal paper, bone ink, one orange disc.
+ * Orange belongs to the dot (the logo, the tuning mark, the lit power lamp) and to channels 1 and 5.
+ */
+:root {
+  color-scheme: dark;
+
+  --ember: #ff5c1f;
+  --bone: #ece3d2;
+  --ink: #17120f;
+  --phosphor-green: #7be08a;
+
+  /* Room and equipment. Never orange: the screen is the only light. */
+  --wall: #11181a;
+  --plastic: #202321;
+  --plastic-low: #171918;
+  --plastic-edge: #353935;
+  --recess: #0a0b0b;
+  --plate-text: #ece3d2;
+  --plate-muted: #a9a598;
+  --plate-faint: #6a6a62;
+
+  --font-display: "Anybody Variable", "Arial Black", sans-serif;
+  --font-body: "Schibsted Grotesk Variable", system-ui, sans-serif;
+
+  --radius-control: 4px;
+  --radius-cabinet: 14px;
+
+  --ease-dial: cubic-bezier(0.3, 1.25, 0.5, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Channel grounds. A screen sets --screen and --on-screen; everything inside follows. */
+[data-ground="ember"] { --screen: var(--ember); --on-screen: var(--ink); --on-screen-soft: #3d1a0c; }
+[data-ground="bone"] { --screen: var(--bone); --on-screen: var(--ink); --on-screen-soft: #57493d; }
+[data-ground="ink"] { --screen: var(--ink); --on-screen: var(--bone); --on-screen-soft: #b3a998; }

@@ -1,0 +1,63 @@
+html, body { height: 100%; }
+
+body {
+  background: var(--wall);
+  color: var(--plate-text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:not(:disabled) { cursor: pointer; }
+
+:focus-visible { outline: 3px solid var(--focus, var(--bone)); outline-offset: 3px; }
+
+::selection { background: var(--bone); color: var(--ink); }
+
+/* Moulded plastic button used on the cabinet and the deck. */
+.key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 40px;
+  height: 40px;
+  border-radius: var(--radius-control);
+  background: var(--plastic-edge);
+  color: var(--plate-text);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 3px 0 #0c0d0c;
+  transition: background 120ms, transform 80ms, box-shadow 80ms;
+}
+.key:hover { background: #42473f; }
+.key:active, .key[aria-pressed="true"] { transform: translateY(2px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 0 #0c0d0c; }
+.key[aria-pressed="true"] { background: #2b2e2b; }
+.key[aria-disabled="true"] { color: var(--plate-faint); pointer-events: none; }
+
+/* Primary action inside a channel: solid in the text colour, so it works on any ground. */
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border-radius: var(--radius-control);
+  background: var(--on-screen);
+  color: var(--screen);
+  font-weight: 700;
+  transition: transform 160ms var(--ease-out);
+}
+.action app-icon { transition: transform 200ms var(--ease-out); }
+.action:hover app-icon { transform: translateX(4px); }
+.action:active { transform: translateY(2px); }
+.action:disabled { opacity: 0.55; cursor: progress; }
+
+.text-link { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.text-link:hover { text-decoration-thickness: 4px; }
+
+.display { font-family: var(--font-display); font-weight: 850; line-height: 0.98; letter-spacing: -0.015em; text-wrap: balance; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition-duration: 0.01ms !important; }
+}
