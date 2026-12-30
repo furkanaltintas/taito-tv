@@ -8,11 +8,12 @@ import {RenderPass} from 'three/examples/jsm/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import {Details} from './details';
 import {Layout} from './layout';
+import {overlay} from './lip';
 import {makeMaterials} from './materials';
 import {Room} from './room-model';
 import {makeSet} from './set-model';
 import {Tube} from './tube-model';
-import {Unproject, barrelPath} from './shapes';
+import {Unproject} from './shapes';
 
 /** Distance from the eye to the front of the cabinet. Far enough to keep the perspective calm. */
 const EYE = 2100;
@@ -44,8 +45,6 @@ export class World {
   private readonly fill = new HemisphereLight('#c3c6c6', '#3f3024', 1);
   private readonly head = new Vector2();
   private size: Layout | null = null;
-  private lip: Path2D | null = null;
-  private rim: Path2D | null = null;
 
   constructor(canvas: HTMLCanvasElement, map: HTMLCanvasElement) {
     this.renderer = new WebGLRenderer({canvas, antialias: false, alpha: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true});
@@ -125,8 +124,6 @@ export class World {
     Object.assign(this.key.shadow.camera, {left: -reach, right: reach, top: reach, bottom: -reach, near: 200, far: 3200});
     this.key.shadow.camera.updateProjectionMatrix();
     this.renderer.shadowMap.needsUpdate = true;
-    this.lip = lipPath(l);
-    this.rim = barrelPath(l.tube.w, l.tube.h);
   }
 
   /** The picture has changed. */
@@ -161,25 +158,9 @@ export class World {
     this.composer.render();
   }
 
-  /** Lays the surround over the page's picture, whose straight edges it hides. */
+  /** Lays the surround over the page's picture. */
   overlay(canvas: HTMLCanvasElement): void {
-    if (!this.size || !this.lip) return;
-    const {tube} = this.size;
-    const ratio = this.renderer.getPixelRatio();
-    const [w, h] = [Math.round(tube.w * ratio), Math.round(tube.h * ratio)];
-    if (canvas.width !== w || canvas.height !== h) [canvas.width, canvas.height] = [w, h];
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.save();
-    ctx.scale(w / tube.w, h / tube.h);
-    ctx.clearRect(0, 0, tube.w, tube.h);
-    ctx.clip(this.lip, 'evenodd');
-    ctx.drawImage(this.renderer.domElement, tube.x * ratio, tube.y * ratio, tube.w * ratio, tube.h * ratio, 0, 0, tube.w, tube.h);
-    // The rubber gasket between plastic and glass.
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = 'rgb(5 5 6 / 0.82)';
-    ctx.stroke(this.rim!);
-    ctx.restore();
+    if (this.size) overlay(canvas, this.renderer.domElement, this.size.tube, this.renderer.getPixelRatio());
   }
 
   dispose(): void {
@@ -189,10 +170,3 @@ export class World {
 }
 
 const WARM = new Color('#fff0dc');
-
-function lipPath({tube}: Layout): Path2D {
-  const path = new Path2D();
-  path.rect(0, 0, tube.w, tube.h);
-  path.addPath(barrelPath(tube.w, tube.h));
-  return path;
-}
