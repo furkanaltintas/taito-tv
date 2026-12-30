@@ -32,6 +32,7 @@ export class CrtGlass implements OnDestroy {
   private gl: WebGL2RenderingContext | null = null;
   private uniforms: Record<string, WebGLUniformLocation | null> = {};
   private observer: ResizeObserver | null = null;
+  private pixels: [number, number] | null = null;
   private frame = 0;
   /** The picture fades out behind the glass, it does not jump. */
   private power = 1;
@@ -72,8 +73,17 @@ export class CrtGlass implements OnDestroy {
     });
     canvas.addEventListener('webglcontextrestored', start);
     if ('ResizeObserver' in window) {
-      this.observer = new ResizeObserver(() => this.request());
-      this.observer.observe(canvas);
+      this.observer = new ResizeObserver(([entry]) => {
+        // Exact device pixels where the browser tells them: fine lines beat against any rescaling.
+        const exact = entry.devicePixelContentBoxSize?.[0];
+        this.pixels = exact ? [exact.inlineSize, exact.blockSize] : null;
+        this.request();
+      });
+      try {
+        this.observer.observe(canvas, {box: 'device-pixel-content-box'});
+      } catch {
+        this.observer.observe(canvas);
+      }
     }
     this.power = this.look().power;
     start();
@@ -119,9 +129,8 @@ export class CrtGlass implements OnDestroy {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!gl || !width || !height) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.round(width * ratio);
-    const h = Math.round(height * ratio);
+    const ratio = window.devicePixelRatio || 1;
+    const [w, h] = this.pixels ?? [Math.round(width * ratio), Math.round(height * ratio)];
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;

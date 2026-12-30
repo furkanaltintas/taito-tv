@@ -93,7 +93,7 @@ void main() {
   float off = 1.0 - power;
 
   float dark = 1.0 - (1.0 - scanline(uv.y * size.y)) * (1.0 - vignette(p));
-  vec3 stripes = grille(uv.x * size.x * ratio) * 0.045 * step(0.5, lines);
+  vec3 stripes = grille(uv.x * size.x * ratio) * 0.03 * step(0.5, lines);
   vec3 sum = light + stripes * power + smoke * off;
   float alpha = max(max(off, dark), max(sum.r, max(sum.g, sum.b)));
   color = vec4(min(sum, alpha), alpha);
