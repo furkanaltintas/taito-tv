@@ -7,6 +7,9 @@ import {routes} from './app.routes';
 import {COPY} from './data/copy';
 import {PROJECTS} from './data/projects';
 import {CrtState} from './services/crt-state';
+import {HIDDEN_ANGLE, Reception} from './services/reception';
+import {RemoteLink} from './services/remote-link';
+import {TAPES} from './data/projects';
 
 describe('App', () => {
   let state: CrtState;
@@ -63,6 +66,47 @@ describe('App', () => {
     expect(state.poweredOn()).toBe(true);
     window.dispatchEvent(new KeyboardEvent('keydown', {key: 'p'}));
     expect(state.poweredOn()).toBe(false);
+  });
+
+  it('finds channel 88 with the antenna and loses it on the next page', async () => {
+    await open('/about');
+    const reception = TestBed.inject(Reception);
+    reception.turn(20);
+    expect(reception.snow()).toBeGreaterThan(0.5);
+    reception.turn(HIDDEN_ANGLE - 3);
+    reception.settle();
+    TestBed.tick();
+    expect(reception.angle()).toBe(HIDDEN_ANGLE);
+    expect(element.querySelector('app-channel-night')).toBeTruthy();
+    await TestBed.inject(Router).navigateByUrl('/lab');
+    TestBed.tick();
+    expect(reception.snow()).toBe(0);
+    expect(element.querySelector('app-channel-night')).toBeNull();
+  });
+
+  it('obeys the phone remote', async () => {
+    await open('/');
+    const settle = () => new Promise((done) => setTimeout(done));
+    const remote = TestBed.inject(RemoteLink);
+    remote.press('tape');
+    await settle();
+    expect(state.projectId()).toBe(TAPES[0].id);
+    remote.press('prev');
+    await settle();
+    expect(state.projectId()).toBe(TAPES.at(-1)?.id);
+    remote.press('tape');
+    await settle();
+    expect(state.projectId()).toBeNull();
+    remote.press('power');
+    expect(state.poweredOn()).toBe(false);
+  });
+
+  it('draws the remote instead of the television on a phone link', async () => {
+    await open('/remote/ABCDEFGH');
+    expect(element.querySelector('app-crt-chassis')).toBeNull();
+    await TestBed.inject(Router).navigateByUrl('/remote/nope');
+    TestBed.tick();
+    expect(state.lost()).toBe(true);
   });
 
   it('translates every project and switches language', async () => {
