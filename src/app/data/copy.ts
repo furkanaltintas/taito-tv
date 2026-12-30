@@ -63,7 +63,7 @@ const en = {
   },
   work: {
     title: 'Work',
-    note: 'Five concept studies, made without a client to try ideas out in full.',
+    note: 'Five concept studies, made without a client to try ideas out in full. The last tape is a game.',
     concept: 'Concept study',
     question: 'Question',
     answer: 'Answer',
@@ -130,6 +130,15 @@ const en = {
     errNetwork: 'The message did not go through. Check your connection and try again.',
     openEmail: 'Open it as an email',
     subject: 'New project',
+  },
+  game: {
+    how: 'Move your paddle with the mouse or with ↑ and ↓. First to five wins.',
+    touch: 'Slide your finger to move the paddle. First to five wins.',
+    start: 'Start',
+    again: 'Play again',
+    won: 'You win',
+    lost: 'The television wins',
+    score: 'Score, you and the television',
   },
   night: {
     title: 'Nothing left to broadcast',
@@ -214,7 +223,7 @@ const tr: Copy = {
   },
   work: {
     title: 'İşler',
-    note: 'Beş konsept çalışma. Fikirleri sonuna kadar denemek için, müşterisiz yapıldı.',
+    note: 'Beş konsept çalışma. Fikirleri sonuna kadar denemek için, müşterisiz yapıldı. Son kaset bir oyun.',
     concept: 'Konsept çalışma',
     question: 'Soru',
     answer: 'Cevap',
@@ -281,6 +290,15 @@ const tr: Copy = {
     errNetwork: 'Mesaj gönderilemedi. Bağlantını kontrol edip yeniden dene.',
     openEmail: 'E-posta olarak aç',
     subject: 'Yeni proje',
+  },
+  game: {
+    how: 'Raketini fareyle ya da ↑ ve ↓ ile oynat. Beşe ilk ulaşan kazanır.',
+    touch: 'Raketi oynatmak için parmağını kaydır. Beşe ilk ulaşan kazanır.',
+    start: 'Başla',
+    again: 'Yeniden oyna',
+    won: 'Kazandın',
+    lost: 'Televizyon kazandı',
+    score: 'Skor, sen ve televizyon',
   },
   night: {
     title: 'Bu gecelik yayın bitti',

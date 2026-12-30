@@ -219,6 +219,23 @@ export class SoundFx {
     osc.stop(now + seconds + 0.02);
   }
 
+  /** The square beep of an early video game. */
+  playBlip(pitch: number, muted: boolean, seconds = 0.07): void {
+    const ctx = muted ? null : this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.value = pitch;
+    gain.gain.setValueAtTime(0.035, now);
+    gain.gain.setValueAtTime(0.035, now + seconds * 0.7);
+    gain.gain.linearRampToValueAtTime(0, now + seconds);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + seconds + 0.01);
+  }
+
   /** A flat hand on a hollow cabinet. */
   playKnock(muted: boolean): void {
     const ctx = muted ? null : this.ensureContext();
