@@ -79,7 +79,7 @@ export class SetFault {
       !document.hidden &&
       state.poweredOn() &&
       state.ambientLoop() &&
-      !state.helpOpen() &&
+      !document.querySelector('[role="dialog"]') &&
       !state.testCardActive() &&
       !state.deckOpen() &&
       state.tapeId() !== GAME.id &&

@@ -13,5 +13,6 @@ export const PAGE_PATHS = [
 
 export const routes: Routes = [
   ...PAGE_PATHS.map((path) => ({path, pathMatch: 'full' as const, children: []})),
+  {path: 'remote/:code', children: []},
   {path: '**', children: []},
 ];

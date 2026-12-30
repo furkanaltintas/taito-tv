@@ -20,7 +20,7 @@ describe('App', () => {
     await fixture.whenStable();
   }
 
-  beforeEach(() => {
+  beforeEach(async () => {
     document.cookie = 'lang=en; path=/';
     window.matchMedia = ((query: string) => ({
       matches: true,
@@ -28,7 +28,7 @@ describe('App', () => {
       addEventListener: () => undefined,
     })) as unknown as typeof window.matchMedia;
     HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElement.prototype.getContext;
-    TestBed.configureTestingModule({imports: [App], providers: [provideRouter(routes), provideHttpClient()]});
+    await TestBed.configureTestingModule({imports: [App], providers: [provideRouter(routes), provideHttpClient()]}).compileComponents();
   });
 
   it('opens a project from its address and loads its tape', async () => {

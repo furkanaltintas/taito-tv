@@ -1,8 +1,9 @@
 import {isPlatformBrowser} from '@angular/common';
-import {ChangeDetectionStrategy, Component, PLATFORM_ID, computed, inject} from '@angular/core';
+import {ChangeDetectionStrategy, Component, PLATFORM_ID, computed, inject, signal} from '@angular/core';
 import {NavigationEnd, Router, RouterLink} from '@angular/router';
 import {filter} from 'rxjs';
 import {CHANNELS} from './data/channels';
+import {CODE_PATTERN} from './data/remote';
 import {CrtState} from './services/crt-state';
 import {Reception} from './services/reception';
 import {RemoteLink} from './services/remote-link';
@@ -14,6 +15,7 @@ import {ChannelHome} from './components/channel-home/channel-home';
 import {ChannelLab} from './components/channel-lab/channel-lab';
 import {ChannelWork} from './components/channel-work/channel-work';
 import {CrtChassis} from './components/crt-chassis/crt-chassis';
+import {RemotePad} from './components/remote-pad/remote-pad';
 import {Logo} from './components/logo/logo';
 import {StudioDeck} from './components/studio-deck/studio-deck';
 import {StudioSpeaker} from './components/studio-speaker/studio-speaker';
@@ -33,6 +35,7 @@ import {Tuner} from './components/tuner/tuner';
     ChannelContact,
     ChannelLost,
     Logo,
+    RemotePad,
     RouterLink,
     TapeScene,
     Tuner,
@@ -64,13 +67,18 @@ export class App {
     return `translate3d(${x}px, ${y}px, 0) rotate(2deg)`;
   });
 
+  /** Set when this page is a phone acting as the remote instead of the television. */
+  readonly remoteCode = signal<string | null>(null);
+
   private pointerFramePending = false;
 
   constructor() {
     this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
       .subscribe((event) => {
-        this.state.syncFromUrl(event.urlAfterRedirects, event.id === 1);
+        const code = /^\/remote\/([^/?#]+)$/.exec(event.urlAfterRedirects)?.[1] ?? '';
+        this.remoteCode.set(CODE_PATTERN.test(code) ? code : null);
+        if (!this.remoteCode()) this.state.syncFromUrl(event.urlAfterRedirects, event.id === 1);
       });
   }
 
@@ -94,6 +102,7 @@ export class App {
   }
 
   handleKeydown(event: KeyboardEvent): void {
+    if (this.remoteCode()) return;
     const target = event.target as HTMLElement | null;
     const tag = target?.tagName?.toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {

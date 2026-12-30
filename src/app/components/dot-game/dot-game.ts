@@ -1,6 +1,7 @@
 import {isPlatformBrowser} from '@angular/common';
 import {ChangeDetectionStrategy, Component, ElementRef, OnDestroy, PLATFORM_ID, afterNextRender, computed, inject, signal, viewChild} from '@angular/core';
 import {CrtState} from '../../services/crt-state';
+import {RemoteLink} from '../../services/remote-link';
 import {SoundFx} from '../../services/sound-fx';
 import {BALL, BREADTH, DotMatch, INSET, PADDLE} from './dot-match';
 
@@ -43,6 +44,7 @@ import {BALL, BREADTH, DotMatch, INSET, PADDLE} from './dot-match';
 export class DotGame implements OnDestroy {
   readonly state = inject(CrtState);
   private readonly sfx = inject(SoundFx);
+  private readonly remote = inject(RemoteLink);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly court = viewChild.required<ElementRef<HTMLCanvasElement>>('court');
   readonly touch = this.isBrowser && window.matchMedia('(pointer: coarse)').matches;
@@ -98,7 +100,7 @@ export class DotGame implements OnDestroy {
   private loop(now: number): void {
     const seconds = Math.min(0.033, Math.max(0, now - this.last) / 1000);
     this.last = now;
-    if (this.phase() === 'playing' && this.state.poweredOn() && !this.state.helpOpen()) this.advance(seconds);
+    if (this.phase() === 'playing' && this.state.poweredOn() && !this.state.helpOpen() && !this.remote.panelOpen()) this.advance(seconds);
     this.draw();
     this.frame = requestAnimationFrame((next) => this.loop(next));
   }

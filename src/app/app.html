@@ -1,36 +1,42 @@
-<a class="skip" href="#screen" (click)="focusScreen($event)">{{ state.t().skip }}</a>
+@if (remoteCode(); as code) {
+  @defer (on immediate) {
+    <app-remote-pad [code]="code" />
+  }
+} @else {
+  <a class="skip" href="#screen" (click)="focusScreen($event)">{{ state.t().skip }}</a>
 
-<div class="room" [class.lamp-on]="state.lightingMode() === 'studio'" [attr.data-light]="light()">
-  <img class="poster" src="/images/studio-poster-640.webp" alt="" width="896" height="1200" loading="lazy" [style.transform]="posterParallax()" />
+  <div class="room" [class.lamp-on]="state.lightingMode() === 'studio'" [attr.data-light]="light()">
+    <img class="poster" src="/images/studio-poster-640.webp" alt="" width="896" height="1200" loading="lazy" [style.transform]="posterParallax()" />
 
-  <header>
-    <a routerLink="/" class="brand" aria-label="Taito"><app-logo /></a>
-    <app-tuner class="tuner" />
-    <button type="button" class="lang" (click)="state.toggleLang()" [attr.lang]="state.lang() === 'en' ? 'tr' : 'en'">
-      {{ state.t().langSwitch }}
-    </button>
-  </header>
+    <header>
+      <a routerLink="/" class="brand" aria-label="Taito"><app-logo /></a>
+      <app-tuner class="tuner" />
+      <button type="button" class="lang" (click)="state.toggleLang()" [attr.lang]="state.lang() === 'en' ? 'tr' : 'en'">
+        {{ state.t().langSwitch }}
+      </button>
+    </header>
 
-  <div class="stand">
-    <app-studio-speaker side="left" class="speaker left" />
-    <app-studio-speaker side="right" class="speaker right" />
-    <app-crt-chassis [attr.data-ground]="ground()">
-      @if (state.lost()) {
-        <app-channel-lost />
-      } @else {
-        @switch (state.activeChannelId()) {
-          @case ('home') { <app-channel-home /> }
-          @case ('work') { <app-channel-work /> }
-          @case ('about') { <app-channel-about /> }
-          @case ('lab') { <app-channel-lab /> }
-          @case ('contact') { <app-channel-contact /> }
+    <div class="stand">
+      <app-studio-speaker side="left" class="speaker left" />
+      <app-studio-speaker side="right" class="speaker right" />
+      <app-crt-chassis [attr.data-ground]="ground()">
+        @if (state.lost()) {
+          <app-channel-lost />
+        } @else {
+          @switch (state.activeChannelId()) {
+            @case ('home') { <app-channel-home /> }
+            @case ('work') { <app-channel-work /> }
+            @case ('about') { <app-channel-about /> }
+            @case ('lab') { <app-channel-lab /> }
+            @case ('contact') { <app-channel-contact /> }
+          }
         }
-      }
-    </app-crt-chassis>
-    <app-studio-deck class="deck" />
+      </app-crt-chassis>
+      <app-studio-deck class="deck" />
+    </div>
   </div>
-</div>
 
-<app-tape-scene />
+  <app-tape-scene />
 
-<div class="sr-only" aria-live="polite">{{ state.announcement() }}</div>
+  <div class="sr-only" aria-live="polite">{{ state.announcement() }}</div>
+}
