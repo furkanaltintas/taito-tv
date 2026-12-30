@@ -52,6 +52,17 @@ describe('App', () => {
     expect(state.tapeId()).toBeNull();
   });
 
+  it('ejects the tape when the slot is pressed', async () => {
+    await open('/work/kuro-radio');
+    const slot = element.querySelector<HTMLAnchorElement>('.tape-slot')!;
+    expect(slot.getAttribute('aria-label')).toBe(COPY.en.deck.eject);
+    slot.click();
+    await new Promise((done) => setTimeout(done));
+    TestBed.tick();
+    expect(state.tapeId()).toBeNull();
+    expect(slot.getAttribute('aria-label')).toBe(COPY.en.deck.load);
+  });
+
   it('shows the lost channel for unknown pages and unknown projects', async () => {
     await open('/work/nope');
     expect(state.lost()).toBe(true);

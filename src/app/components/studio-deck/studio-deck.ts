@@ -25,8 +25,9 @@ import {WindKey} from './wind-key';
         <a
           class="window tape-slot"
           [class.open]="state.deckOpen()"
-          [routerLink]="target() ? null : ['/work', first.id]"
-          [attr.aria-label]="target() ? null : state.t().deck.load"
+          [routerLink]="target() ? '/work' : ['/work', first.id]"
+          [attr.aria-label]="target() ? state.t().deck.eject : state.t().deck.load"
+          [title]="target() ? state.t().deck.eject : state.t().deck.load"
         >
           <span class="tape-seat">
             @if (tape(); as project) {
@@ -91,6 +92,10 @@ import {WindKey} from './wind-key';
     /* The mechanism pulls the tape the last few millimetres in. */
     app-tape-spine { animation: seat 340ms cubic-bezier(0.5, 0, 0.2, 1); }
     @keyframes seat { 0% { transform: none; filter: none; } 70% { transform: scale(0.955); } }
+    /* Under the pointer the tape comes forward a little: a press takes it out. */
+    app-tape-spine { transition: transform 180ms var(--ease-out), filter 180ms; }
+    @media (hover: hover) { .window:hover app-tape-spine { transform: scale(0.99); filter: none; } }
+    .window:active app-tape-spine { transform: scale(0.95); }
     /* Shadow of the lip on the tape. */
     .window::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; box-shadow: inset 0 9px 9px -4px rgb(0 0 0 / 0.85), inset 0 0 0 1px #000; pointer-events: none; }
     .open::before { opacity: 0; }
