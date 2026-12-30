@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import {DisplayMode} from '../../data/channels';
 import {CrtState} from '../../services/crt-state';
+import {Reception} from '../../services/reception';
 
 @Component({
   selector: 'app-crt-overlay',
@@ -24,7 +25,7 @@ import {CrtState} from '../../services/crt-state';
     <p class="osd" [class.visible]="state.osdVisible()">
       <b>{{ state.osdText() }}</b><span>{{ state.osdSubtext() }}</span>
     </p>
-    <canvas #staticCanvas class="layer noise" [class.visible]="switching()"></canvas>
+    <canvas #staticCanvas class="layer noise" [style.opacity]="switching() ? 1 : reception.snow()"></canvas>
   `,
   styles: `
     :host, .layer { position: absolute; inset: 0; pointer-events: none; }
@@ -42,6 +43,7 @@ import {CrtState} from '../../services/crt-state';
   `,
 })
 export class CrtOverlay implements OnDestroy {
+  readonly reception = inject(Reception);
   private readonly platformId = inject(PLATFORM_ID);
   readonly state = inject(CrtState);
   private readonly staticCanvas = viewChild<ElementRef<HTMLCanvasElement>>('staticCanvas');
@@ -62,19 +64,20 @@ export class CrtOverlay implements OnDestroy {
 
   constructor() {
     effect(() => {
-      const isSwitching = this.switching();
+      const noisy = this.switching() || this.reception.snow() > 0;
+      const moving = this.state.ambientLoop() && !this.state.reducedMotion();
       if (!isPlatformBrowser(this.platformId)) {
         return;
       }
-      if (isSwitching) {
-        this.startStaticBurst();
+      if (noisy) {
+        this.startStatic(moving || this.switching());
       } else {
-        this.stopStaticBurst();
+        this.stopStatic();
       }
     });
   }
 
-  private startStaticBurst(): void {
+  private startStatic(moving: boolean): void {
     const canvas = this.staticCanvas()?.nativeElement;
     if (!canvas) return;
     const width = 220;
@@ -98,11 +101,12 @@ export class CrtOverlay implements OnDestroy {
       }
       ctx.putImageData(imageData, 0, 0);
 
-      const barY = Math.floor(Math.random() * height);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
-      ctx.fillRect(0, barY, width, 6);
-
-      this.rafId = requestAnimationFrame(render);
+      if (this.switching()) {
+        const barY = Math.floor(Math.random() * height);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+        ctx.fillRect(0, barY, width, 6);
+      }
+      if (moving) this.rafId = requestAnimationFrame(render);
     };
 
     if (this.rafId !== null) {
@@ -111,7 +115,7 @@ export class CrtOverlay implements OnDestroy {
     this.rafId = requestAnimationFrame(render);
   }
 
-  private stopStaticBurst(): void {
+  private stopStatic(): void {
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
@@ -119,6 +123,6 @@ export class CrtOverlay implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.stopStaticBurst();
+    this.stopStatic();
   }
 }
