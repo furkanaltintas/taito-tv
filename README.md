@@ -26,7 +26,7 @@ Aşağıdaki sahneler tanıtım videosundan. Birine tıklayınca videonun tamam�
 
 | Anten ve gizli kanal | Kaset takma |
 |---|---|
-| [![Anten çevrilince görüntü karlanıyor, kanal 88 açılıyor](docs/media/klip-anten.webp)](docs/media/tanitim.mp4) | [![Monolith kaseti raftan çıkıp cihaza giriyor](docs/media/klip-kaset.webp)](docs/media/tanitim.mp4) |
+| [![Anten çevrilince görüntü karlanıyor, kanal 88 açılıyor](docs/media/klip-anten.webp)](docs/media/tanitim.mp4) | [![Monolith kaseti aşağıdan gelip televizyonun önünde cihaza giriyor](docs/media/klip-kaset.webp)](docs/media/tanitim.mp4) |
 | **Sarma** | **Oyun kaseti** |
 | [![Kaset ileri ve geri sarılırken VHS çizgileri](docs/media/klip-sarma.webp)](docs/media/tanitim.mp4) | [![Dot oyunu: iki raket ve turuncu top](docs/media/klip-oyun.webp)](docs/media/tanitim.mp4) |
 | **Vurma** | **Kumanda** |
@@ -49,7 +49,7 @@ Aşağıdaki sahneler tanıtım videosundan. Birine tıklayınca videonun tamam�
 ## Öne çıkanlar
 
 - **Tek fikir:** Tüplü televizyon kapanınca ekranda kalan nokta. Logo, kanal göstergesi, açılış ve 404 sayfası bu noktadan doğuyor.
-- **Kasetler:** Proje açılınca kaset raftan çıkar, döner ve cihaza girer. Çıkarınca raftaki yerine döner. Herhangi bir basış sahneyi atlar.
+- **Kasetler:** Proje açılınca kaset aşağıdan, odanın içinden gelir, etiketini gösterir ve cihaza girer. Çıkarınca yine aşağıdan ayrılır. Herhangi bir basış sahneyi atlar.
 - **Oda ışığı:** Oda rengini ekrandan alır, televizyon kapanınca kararır.
 - **Gerçek adresler:** Her kanalın ve projenin kendi linki var. Geri tuşu ve paylaşılan linkler çalışır.
 - **Erişilebilirlik:** Klavyeyle gezilebilir. Hareketi azaltmayı seçen ziyaretçilerde sahneler oynamaz.
@@ -110,7 +110,7 @@ Sunucu yoksa (örneğin sadece statik dosyalar yayınlandıysa) telefon bağlana
 - `src/app/data/contact.ts`: iletişim adresi ve form kuralları.
 - `src/styles/tokens.css`: renkler, yazı tipleri, ekran zeminleri.
 - `src/app/components/channel-*`: her kanal kendi klasöründe.
-- `src/app/components/tape-scene`: kasetin ekrandan çıkıp cihaza girdiği ve geri döndüğü sahne.
+- `src/app/components/tape-scene`: kasetin televizyonun önünden cihaza girdiği ve çıktığı sahne.
 - `src/app/components/antenna`, `dot-game`, `hand-remote`, `crt-remote`, `remote-pad`: anten, oyun, masadaki kumanda, QR kod ekranı ve telefondaki kumanda.
 - `src/app/services`: `reception` (anten), `tape-wind` (sarma), `set-fault` (vurma), `remote-link` (kumanda).
 - `src/remote-relay.ts`: telefonla televizyon arasındaki bağlantı.
