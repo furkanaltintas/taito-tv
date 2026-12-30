@@ -154,10 +154,7 @@ export class ChannelHome implements AfterViewInit, OnDestroy {
   openFeatured(id: string): void {
     const project = CASE_STUDIES.find((c) => c.id === id);
     if (!project) return;
-    this.state.selectChannel('work');
-    setTimeout(() => {
-      this.state.openProject(project);
-    }, this.state.reducedMotion() ? 0 : 140);
+    this.state.openProject(project);
   }
 
   private startLoop(): void {

@@ -81,13 +81,12 @@ export class App implements AfterViewInit {
   constructor() {
     if (isPlatformBrowser(this.platformId)) {
       this.today.set(new Date());
-      this.state.syncChannelFromUrl(this.router.url);
     }
 
     this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
       .subscribe((event) => {
-        this.state.syncChannelFromUrl(event.urlAfterRedirects);
+        this.state.syncFromUrl(event.urlAfterRedirects, event.id === 1);
       });
   }
 
@@ -146,6 +145,9 @@ export class App implements AfterViewInit {
       }
       return;
     }
+
+    // Leave browser shortcuts such as Ctrl+P and Ctrl+L alone.
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
 
     if (event.key === '?') {
       this.state.toggleHelp();

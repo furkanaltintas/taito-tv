@@ -1,8 +1,12 @@
 import {isPlatformBrowser} from '@angular/common';
 import {Injectable, PLATFORM_ID, computed, inject, signal} from '@angular/core';
 import {Router} from '@angular/router';
-import {Lang, UI_COPY, UiCopy} from '../data/i18n';
-import {CHANNELS, CaseStudy, ChannelId, ChannelMeta, DISPLAY_MODES, DisplayMode} from '../data/studio-data';
+import {COPY, Copy} from '../data/copy';
+import {UI_COPY, UiCopy} from '../data/i18n';
+import {PROJECTS} from '../data/projects';
+import {CASE_STUDIES, CHANNELS, CaseStudy, ChannelId, ChannelMeta, DISPLAY_MODES, DisplayMode} from '../data/studio-data';
+import {Language} from './language';
+import {PageMeta} from './page-meta';
 import {SoundFx} from './sound-fx';
 
 export type LightingMode = 'night' | 'studio';
@@ -12,6 +16,8 @@ export class CrtState {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly router = inject(Router);
   private readonly sfx = inject(SoundFx);
+  private readonly language = inject(Language);
+  private readonly pageMeta = inject(PageMeta);
 
   private switchTimer: ReturnType<typeof setTimeout> | null = null;
   private degaussTimer: ReturnType<typeof setTimeout> | null = null;
@@ -19,10 +25,13 @@ export class CrtState {
   private osdTimer: ReturnType<typeof setTimeout> | null = null;
   private bootTimer: ReturnType<typeof setTimeout> | null = null;
   private pulseTimer: ReturnType<typeof setTimeout> | null = null;
+  private path = '/';
 
   readonly activeChannelId = signal<ChannelId>('home');
   readonly switching = signal(false);
-  readonly channelKey = signal(0);
+  /** True when the address matches no page. */
+  readonly lost = signal(false);
+  readonly projectId = signal<string | null>(null);
   readonly poweredOn = signal(true);
   readonly powerTransition = signal<'idle' | 'off' | 'on'>('idle');
   readonly displayMode = signal<DisplayMode>('classic');
@@ -31,11 +40,13 @@ export class CrtState {
   readonly ambientLoop = signal(true);
   readonly degaussing = signal(false);
   readonly reducedMotion = signal(false);
-  readonly selectedProject = signal<CaseStudy | null>(null);
+  readonly selectedProject = computed<CaseStudy | null>(
+    () => CASE_STUDIES.find((project) => project.id === this.projectId()) ?? null,
+  );
   readonly announcement = signal('');
 
   // New immersive studio features
-  readonly lang = signal<Lang>('en');
+  readonly lang = this.language.current.asReadonly();
   readonly lightingMode = signal<LightingMode>('night');
   readonly booting = signal(false);
   readonly testCardActive = signal(false);
@@ -51,6 +62,7 @@ export class CrtState {
   readonly pointerX = signal(0);
   readonly pointerY = signal(0);
 
+  readonly t = computed<Copy>(() => COPY[this.lang()]);
   readonly copy = computed<UiCopy>(() => UI_COPY[this.lang()]);
 
   readonly activeChannel = computed<ChannelMeta>(
@@ -103,8 +115,9 @@ export class CrtState {
   }
 
   toggleLang(): void {
-    const next: Lang = this.lang() === 'en' ? 'tr' : 'en';
-    this.lang.set(next);
+    const next = this.lang() === 'en' ? 'tr' : 'en';
+    this.language.set(next);
+    this.updateMeta();
     this.sfx.playDialClick(this.muted());
     this.pulseAudio(0.45, 160);
     this.showOsd(UI_COPY[next].osd.lang, next.toUpperCase(), 1100);
@@ -158,62 +171,77 @@ export class CrtState {
     this.pointerY.set(Math.max(-1, Math.min(1, y)));
   }
 
-  syncChannelFromUrl(url: string): void {
-    const clean = url.split('?')[0].split('#')[0];
-    const match = CHANNELS.find((ch) => ch.route === clean);
-    if (match && match.id !== this.activeChannelId()) {
-      this.activeChannelId.set(match.id);
-      this.channelKey.update((k) => k + 1);
+  /** The address bar is the source of truth: every channel change arrives through here. */
+  syncFromUrl(url: string, isFirst: boolean): void {
+    const path = url.split(/[?#]/)[0];
+    const [section, slug, ...rest] = path.split('/').filter(Boolean);
+    const channel = CHANNELS.find((ch) => ch.route === `/${section ?? ''}`);
+    const project = slug ? PROJECTS.find((item) => item.id === slug) : null;
+    const found = !!channel && rest.length === 0 && (!slug || (channel.id === 'work' && !!project));
+    const channelId = found ? channel.id : this.activeChannelId();
+    const changed = found === this.lost() || channelId !== this.activeChannelId();
+
+    this.lost.set(!found);
+    this.activeChannelId.set(channelId);
+    this.projectId.set(found && project ? project.id : null);
+    this.path = path;
+    this.updateMeta();
+
+    if (isFirst) return;
+    if (!this.poweredOn()) this.togglePower();
+    this.helpOpen.set(false);
+    this.testCardActive.set(false);
+    this.sfx.playDialClick(this.muted());
+    this.pulseAudio(0.65, 220);
+    this.announcement.set(this.pageTitle());
+    if (changed) {
+      this.showStation();
+      this.burstStatic();
     }
   }
 
-  selectChannel(id: ChannelId, syncRouter = true): void {
-    if (!this.poweredOn()) {
-      this.togglePower();
-    }
-    this.helpOpen.set(false);
-    this.testCardActive.set(false);
-    this.booting.set(false);
-    if (id === this.activeChannelId() && !this.selectedProject()) {
-      return;
-    }
-
-    this.selectedProject.set(null);
-    const meta = CHANNELS.find((ch) => ch.id === id) ?? CHANNELS[0];
-    this.sfx.playDialClick(this.muted());
-    this.pulseAudio(0.65, 220);
-
-    if (this.reducedMotion()) {
-      this.activeChannelId.set(id);
-      this.channelKey.update((k) => k + 1);
-      this.announcement.set(`Switched to Channel ${meta.number}, ${this.copy().nav[id]}`);
-      this.showOsd(`CH ${meta.number}`, this.copy().nav[id]);
-      if (syncRouter) {
-        void this.router.navigateByUrl(meta.route);
-      }
-      return;
-    }
-
+  private burstStatic(): void {
+    if (this.reducedMotion()) return;
     this.sfx.playChannelStatic(this.muted());
     this.switching.set(true);
+    if (this.switchTimer) clearTimeout(this.switchTimer);
+    this.switchTimer = setTimeout(() => this.switching.set(false), 260);
+  }
 
-    if (this.switchTimer) {
-      clearTimeout(this.switchTimer);
+  private showStation(): void {
+    if (this.lost()) {
+      this.showOsd('CH --', this.t().osd.lost);
+    } else {
+      this.showOsd(`CH ${this.activeChannel().number}`, this.t().nav[this.activeChannelId()]);
     }
+  }
 
-    this.switchTimer = setTimeout(() => {
-      this.activeChannelId.set(id);
-      this.channelKey.update((k) => k + 1);
-      this.announcement.set(`Switched to Channel ${meta.number}, ${this.copy().nav[id]}`);
-      this.showOsd(`CH ${meta.number}`, this.copy().nav[id]);
-      if (syncRouter) {
-        void this.router.navigateByUrl(meta.route);
-      }
-    }, 110);
+  private pageTitle(): string {
+    const t = this.t();
+    if (this.lost()) return t.seo.lost[0];
+    const project = PROJECTS.find((item) => item.id === this.projectId());
+    return project ? project.title : t.seo[this.activeChannelId()][0];
+  }
 
-    setTimeout(() => {
-      this.switching.set(false);
-    }, 280);
+  private updateMeta(): void {
+    const page = this.lost() ? 'lost' : this.activeChannelId();
+    const project = PROJECTS.find((item) => item.id === this.projectId());
+    const title = this.pageTitle();
+    this.pageMeta.update({
+      title: page === 'home' ? title : `${title} | Taito`,
+      description: project ? project.summary[this.lang()] : this.t().seo[page][1],
+      path: this.path,
+      image: `/images/${project?.still ?? 'work-kinetik'}.jpg`,
+      found: !this.lost(),
+    });
+  }
+
+  selectChannel(id: ChannelId): void {
+    const channel = CHANNELS.find((ch) => ch.id === id) ?? CHANNELS[0];
+    if (!this.poweredOn()) this.togglePower();
+    this.helpOpen.set(false);
+    this.testCardActive.set(false);
+    void this.router.navigateByUrl(channel.route);
   }
 
   stepChannel(delta: number): void {
@@ -311,15 +339,11 @@ export class CrtState {
     this.pulseAudio(0.35, 140);
   }
 
-  openProject(project: CaseStudy): void {
-    this.selectedProject.set(project);
-    this.sfx.playDialClick(this.muted());
-    this.pulseAudio(0.35, 140);
+  openProject(project: {id: string}): void {
+    void this.router.navigate(['/work', project.id]);
   }
 
   closeProject(): void {
-    this.selectedProject.set(null);
-    this.sfx.playDialClick(this.muted());
-    this.pulseAudio(0.25, 120);
+    void this.router.navigate(['/work']);
   }
 }
