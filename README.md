@@ -40,12 +40,6 @@ These scenes come from the tour video. Click any of them to open the full video.
 - **Your phone as the remote:** The phone key on the remote opens a QR code on the screen. The phone that scans it controls the channels, tapes, sound and light.
 - **Sound:** When it is on, the television hums and crackles softly. It goes quiet when you turn it off or switch to another tab.
 
-## On a phone
-
-| Home | Work | Project | Game | Remote |
-|---|---|---|---|---|
-| ![Home channel on a phone](docs/media/mobile-home.webp) | ![The tape shelf on a phone](docs/media/mobile-work.webp) | ![An open project on a phone](docs/media/mobile-project.webp) | ![The game Dot on a phone](docs/media/mobile-game.webp) | ![The remote on a phone](docs/media/mobile-remote.webp) |
-
 ## Highlights
 
 - **One idea:** The dot that stays on the screen when a tube television is switched off. The logo, the channel marker, the opening and the 404 page all grow out of it.
