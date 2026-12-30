@@ -118,7 +118,7 @@ import {LedClock} from '../led-clock/led-clock';
           (click)="state.togglePower()"
           [attr.aria-pressed]="state.poweredOn()"
         >
-          <i [class.on]="state.poweredOn()"></i>{{ state.copy.tv.power }}
+          <i #lamp [class.on]="state.poweredOn()"></i>{{ state.copy.tv.power }}
         </button>
       </aside>
     </div>
@@ -210,6 +210,7 @@ export class CrtChassis {
   readonly fault = inject(SetFault);
   readonly remote = inject(RemoteLink);
   private readonly screen = viewChild<ElementRef<HTMLElement>>('screen');
+  private readonly lamp = viewChild<ElementRef<HTMLElement>>('lamp');
   private readonly cabinet = viewChild.required<ElementRef<HTMLElement>>('cabinet');
   private wheelReady = true;
   /** Which way the last knock pushed the set. */
@@ -225,6 +226,10 @@ export class CrtChassis {
       if (!this.reception.hiddenStation()) return;
       untracked(() => this.state.showOsd('CH 88', '', 1800));
       this.state.announcement.set(this.state.copy.night.title);
+    });
+    // The lamp answers every press of the remote, here or on a phone.
+    effect(() => {
+      if (this.remote.signals()) this.lamp()?.nativeElement.animate?.([{background: '#ffe2c9', boxShadow: '0 0 12px 3px #ff5c1f'}, {background: '#4a2a1c', boxShadow: 'none', offset: 0.5}, {}], {duration: 320});
     });
     effect(() => {
       if (this.fault.knocks()) untracked(() => this.jump());
