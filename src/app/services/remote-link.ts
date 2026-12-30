@@ -18,12 +18,14 @@ export class RemoteLink {
   readonly status = signal<'off' | 'opening' | 'ready' | 'failed'>('off');
   readonly phones = signal(0);
   readonly address = signal('');
+  /** The same remote, lying next to the television, for when no phone can connect. */
+  readonly padOpen = signal(false);
 
   private session: {code: string; secret: string} | null = null;
   private events: EventSource | null = null;
   private letGo: ReturnType<typeof setTimeout> | undefined;
 
-  private readonly shown = computed<RemoteState>(() => ({
+  readonly shown = computed<RemoteState>(() => ({
     channel: this.state.activeChannelId(),
     tape: this.state.projectId(),
     on: this.state.poweredOn(),
@@ -43,6 +45,11 @@ export class RemoteLink {
     if (this.state.helpOpen()) this.state.toggleHelp();
     this.panelOpen.update((open) => !open);
     if (this.panelOpen() && (this.status() === 'off' || this.status() === 'failed')) void this.open();
+  }
+
+  openPad(): void {
+    this.panelOpen.set(false);
+    this.padOpen.set(true);
   }
 
   async open(): Promise<void> {

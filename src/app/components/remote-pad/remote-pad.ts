@@ -1,24 +1,28 @@
-import {ChangeDetectionStrategy, Component, OnDestroy, afterNextRender, computed, inject, input, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, OnDestroy, afterNextRender, computed, effect, inject, input, signal} from '@angular/core';
 import {CHANNELS} from '../../data/channels';
 import {COPY} from '../../data/copy';
 import {TAPES} from '../../data/projects';
 import {Command, RemoteState} from '../../data/remote';
 import {Language} from '../../services/language';
 import {PageMeta} from '../../services/page-meta';
+import {RemoteLink} from '../../services/remote-link';
 import {Icon} from '../icon/icon';
 import {Logo} from '../logo/logo';
 
-/** The phone's end of the remote. */
+/** The remote. With a code it talks to a television elsewhere, without one to the set on this page. */
 @Component({
   selector: 'app-remote-pad',
   imports: [Icon, Logo],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {'(contextmenu)': '$event.preventDefault()'},
+  host: {'(contextmenu)': '$event.preventDefault()', '[class.here]': '!code()'},
   template: `
-    <main class="remote" [class.waiting]="status() !== 'on'">
-      <h1 class="sr-only">{{ t().remote.name }}</h1>
+    <section class="remote" [class.waiting]="status() !== 'on'" [attr.aria-label]="t().remote.name">
       <header>
-        <app-logo />
+        @if (code()) {
+          <app-logo />
+        } @else {
+          <button type="button" class="key" (click)="link.padOpen.set(false)" [attr.aria-label]="t().remote.close"><app-icon name="close" /></button>
+        }
         <button type="button" class="key power" (click)="press('power')" [attr.aria-label]="shown()?.on === false ? t().tv.powerOn : t().tv.powerOff"><i [class.on]="shown()?.on"></i></button>
       </header>
 
@@ -53,10 +57,14 @@ import {Logo} from '../logo/logo';
           <button type="button" class="key" (click)="press('light')" [attr.aria-pressed]="shown()?.lit === true"><app-icon name="lamp" />{{ t().remote.light }}</button>
         </div>
       }
-    </main>
+    </section>
   `,
   styles: `
     :host { display: grid; min-height: 100dvh; padding: 14px 14px max(14px, env(safe-area-inset-bottom)); background: var(--wall); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    /* Lying on the desk in front of the set, at a size a mouse can use. */
+    :host(.here) { position: fixed; right: 20px; bottom: 20px; z-index: 25; width: 380px; min-height: 0; padding: 0; background: none; scale: min(0.74, calc((100dvh - 40px) / 700px)); transform-origin: 100% 100%; animation: lay 320ms var(--ease-out); }
+    @keyframes lay { from { translate: 0 60%; opacity: 0; } }
+    header .key:not(.power) { min-width: 60px; }
     .remote { display: flex; flex-direction: column; gap: 18px; width: 100%; max-width: 400px; margin: auto; padding: 20px; border-radius: 34px; background: linear-gradient(#2a2d2a, var(--plastic) 12%, var(--plastic-low)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 24px 40px rgb(0 0 0 / 0.6); }
     header { display: flex; align-items: center; justify-content: space-between; }
     .power { width: 60px; height: 60px; border-radius: 50%; }
@@ -80,7 +88,8 @@ import {Logo} from '../logo/logo';
   `,
 })
 export class RemotePad implements OnDestroy {
-  readonly code = input.required<string>();
+  readonly code = input<string | null>(null);
+  readonly link = inject(RemoteLink);
   private readonly language = inject(Language);
   readonly t = computed(() => COPY[this.language.current()]);
   readonly channels = CHANNELS;
@@ -93,8 +102,17 @@ export class RemotePad implements OnDestroy {
 
   constructor() {
     const {remote} = this.t();
-    inject(PageMeta).update({title: `${remote.name} | Taito`, description: remote.body, path: '/', image: '/images/work-kinetik.jpg', found: false});
-    afterNextRender(() => this.connect());
+    const meta = inject(PageMeta);
+    effect(() => {
+      if (this.code()) return;
+      this.shown.set(this.link.shown());
+      this.status.set('on');
+    });
+    afterNextRender(() => {
+      if (!this.code()) return;
+      meta.update({title: `${remote.name} | Taito`, description: remote.body, path: '/', image: '/images/work-kinetik.jpg', found: false});
+      this.connect();
+    });
   }
 
   ngOnDestroy(): void {
@@ -104,6 +122,10 @@ export class RemotePad implements OnDestroy {
   press(command: Command): void {
     if (this.status() === 'gone') return;
     navigator.vibrate?.(12);
+    if (!this.code()) {
+      this.link.press(command);
+      return;
+    }
     void fetch(`/api/remote/${this.code()}/press`, {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},

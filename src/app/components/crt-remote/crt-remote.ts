@@ -17,11 +17,14 @@ import {RemoteLink} from '../../services/remote-link';
           }
           @case ('failed') {
             <p role="alert">{{ state.t().remote.failed }}</p>
-            <button type="button" class="text-link" (click)="link.open()">{{ state.t().remote.retry }}</button>
+            <div class="choices">
+              <button type="button" class="action" (click)="link.openPad()">{{ state.t().remote.here }}</button>
+              <button type="button" class="text-link" (click)="link.open()">{{ state.t().remote.retry }}</button>
+            </div>
           }
           @default { <p>{{ state.t().remote.opening }}</p> }
         }
-        <button #close type="button" class="action" (click)="link.togglePanel()">{{ state.t().remote.close }}</button>
+        <button #close type="button" [class]="link.status() === 'failed' ? 'text-link' : 'action'" (click)="link.togglePanel()">{{ state.t().remote.close }}</button>
       </div>
       <div class="code" aria-hidden="true">
         @if (link.status() === 'ready' && code(); as qr) {
@@ -35,6 +38,7 @@ import {RemoteLink} from '../../services/remote-link';
     .words { display: grid; justify-items: start; gap: 1.25rem; min-width: 0; }
     h2 { font-size: clamp(2rem, 6.5cqw, 4rem); }
     p { max-width: 32ch; font-size: 1.125rem; font-weight: 500; }
+    .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
     a { overflow-wrap: anywhere; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
     .code { width: min(40cqw, 62cqh); aspect-ratio: 1; }
     svg { width: 100%; height: 100%; }

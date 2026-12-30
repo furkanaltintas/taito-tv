@@ -54,7 +54,7 @@ export class App {
   readonly state = inject(CrtState);
   private readonly reception = inject(Reception);
   private readonly fault = inject(SetFault);
-  private readonly remote = inject(RemoteLink);
+  readonly remote = inject(RemoteLink);
 
   /** Colour of the picture, which the bezel and the room pick up. */
   readonly ground = computed(() => (this.state.lost() || this.reception.hiddenStation() ? 'ink' : this.state.activeChannel().ground));
@@ -116,6 +116,8 @@ export class App {
     if (event.key === 'Escape') {
       if (this.remote.panelOpen()) {
         this.remote.togglePanel();
+      } else if (this.remote.padOpen()) {
+        this.remote.padOpen.set(false);
       } else if (this.state.helpOpen()) {
         this.state.toggleHelp();
       } else if (this.state.testCardActive()) {

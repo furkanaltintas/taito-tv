@@ -38,5 +38,11 @@
 
   <app-tape-scene />
 
+  @defer (when remote.padOpen()) {
+    @if (remote.padOpen()) {
+      <app-remote-pad />
+    }
+  }
+
   <div class="sr-only" aria-live="polite">{{ state.announcement() }}</div>
 }
