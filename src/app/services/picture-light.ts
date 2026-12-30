@@ -12,7 +12,7 @@ const MAX_PARTS = 140;
 /**
  * What the picture gives off. The screen is live HTML, which no browser hands to WebGL as a texture,
  * so its coloured parts are drawn small into a canvas a few times a second. That canvas is the
- * emission map: the glass blooms from it and the television and the room are lit by it.
+ * emission map: the phosphor of the rendered tube glows with it, and the set and the room are lit by it.
  */
 @Injectable({providedIn: 'root'})
 export class PictureLight {
