@@ -1,10 +1,10 @@
 # Taito
 
-Çalışan bir televizyonun içinde yaşayan portfolyo sitesi. Kanallar arasında gezilir, projeler kaset olarak takılır, anten ayarlanır, kaset sarılır, görüntü bozulunca kasaya vurulur. Son kaset bir oyun, kumanda da telefonun.
+Çalışan bir televizyonun içinde yaşayan portfolyo sitesi. Kanallar arasında gezilir, projeler kaset olarak takılır, anten ayarlanır, kaset sarılır, görüntü bozulunca kasaya vurulur. Son kaset bir oyun. Kumanda masada duruyor, istersen telefonun da kumanda oluyor.
 
-[![Antenle gizli kanalın bulunması ve bir projenin kaset olarak takılması](docs/media/tanitim.webp)](docs/media/tanitim.mp4)
+[![Tanıtım videosundan sahneler: anten, kaset takma, oyun ve masadaki kumanda](docs/media/tanitim.webp)](docs/media/tanitim.mp4)
 
-**[Tanıtım videosunu izle (MP4, 40 saniye, sessiz)](docs/media/tanitim.mp4)**
+**[▶ Videonun tamamını izle](docs/media/tanitim.mp4)** (MP4, 40 saniye, sessiz)
 
 ## Ekranlar
 
@@ -15,18 +15,22 @@
 | ![Monolith kaseti televizyonun önünde dönerken](docs/media/kaset.webp) | ![Monolith projesi ekranda oynarken](docs/media/proje.webp) |
 | **Hakkında** | **Lab** |
 | ![Hakkında kanalı: kemik rengi ekran](docs/media/hakkinda.webp) | ![Lab kanalı: osiloskop ve sekiz tuşlu klavye](docs/media/lab.webp) |
-| **İletişim** | **404** |
-| ![İletişim kanalı: proje formu](docs/media/iletisim.webp) | ![Bulunamayan sayfa: bu frekansta yayın yok](docs/media/404.webp) |
+| **İletişim** | **Kanal 88** |
+| ![İletişim kanalı: proje formu](docs/media/iletisim.webp) | ![Kanal 88: çizgilerden bir denizin üstünde batan turuncu nokta](docs/media/kanal-88.webp) |
+| **404** | |
+| ![Bulunamayan sayfa: bu frekansta yayın yok](docs/media/404.webp) | |
 
 ## Televizyonla oyna
 
-| Anten | Gizli kanal |
+Aşağıdaki sahneler tanıtım videosundan. Birine tıklayınca videonun tamamı açılır.
+
+| Anten ve gizli kanal | Kaset takma |
 |---|---|
-| ![Anten yana yatınca karlanan görüntü](docs/media/karli.webp) | ![Kanal 88: çizgilerden bir denizin üstünde batan turuncu nokta](docs/media/kanal-88.webp) |
+| [![Anten çevrilince görüntü karlanıyor, kanal 88 açılıyor](docs/media/klip-anten.webp)](docs/media/tanitim.mp4) | [![Monolith kaseti raftan çıkıp cihaza giriyor](docs/media/klip-kaset.webp)](docs/media/tanitim.mp4) |
 | **Sarma** | **Oyun kaseti** |
-| ![İleri sarılırken VHS çizgileri](docs/media/sarma.webp) | ![Dot oyunu: iki raket ve turuncu top](docs/media/oyun.webp) |
-| **Kumanda masada** | **Kumanda elde** |
-| ![Masanın köşesinde duran kumanda](docs/media/kumanda-masada.webp) | ![Ele alınmış kumanda televizyonun önünde](docs/media/kumanda.webp) |
+| [![Kaset ileri ve geri sarılırken VHS çizgileri](docs/media/klip-sarma.webp)](docs/media/tanitim.mp4) | [![Dot oyunu: iki raket ve turuncu top](docs/media/klip-oyun.webp)](docs/media/tanitim.mp4) |
+| **Vurma** | **Kumanda** |
+| [![Görüntü kayıyor, kasaya vurunca düzeliyor](docs/media/klip-vurma.webp)](docs/media/tanitim.mp4) | [![Kumanda ele alınıyor, taşınıyor ve kanal değiştiriyor](docs/media/klip-kumanda.webp)](docs/media/tanitim.mp4) |
 
 - **Anten:** Sürükle, görüntü karlanır ya da netleşir. Sağa doğru bir açıda, hiçbir listede olmayan kanal 88 açılır.
 - **Sarma:** Kaset takılıyken sarma tuşlarını basılı tut. Telefonda önceki ve sonraki tuşları basılı tutunca aynı işi yapar.
