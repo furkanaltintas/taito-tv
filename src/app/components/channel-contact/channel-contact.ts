@@ -1,321 +1,197 @@
-import {HttpClient} from '@angular/common/http';
-import {ChangeDetectionStrategy, Component, inject, signal} from '@angular/core';
+import {HttpClient, HttpErrorResponse} from '@angular/common/http';
+import {ChangeDetectionStrategy, Component, ElementRef, inject, signal, viewChild} from '@angular/core';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import {MatIconModule} from '@angular/material/icon';
+import {CONTACT_EMAIL, ContactResponse, EMAIL_PATTERN, LIMITS, SCOPES, TIMELINES} from '../../data/contact';
 import {CrtState} from '../../services/crt-state';
+import {Icon} from '../icon/icon';
 
-interface ContactApiResponse {
-  ok: boolean;
-  reference?: string;
-  error?: string;
-}
+type Failure = 'errUnavailable' | 'errRate' | 'errNetwork';
 
 @Component({
   selector: 'app-channel-contact',
-  imports: [ReactiveFormsModule, MatIconModule],
+  imports: [Icon, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section
-      aria-label="Studio contact channel"
-      class="flex min-h-full flex-col gap-6 bg-[#100d0c] p-6 sm:p-8"
-    >
-      <div class="border-b border-white/10 pb-5">
-        <p class="font-mono text-xs text-[#ff6f4d]">{{ state.copy().contact.kicker }}</p>
-        <h2 class="text-balance mt-1 font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-          {{ state.copy().contact.title }}
-        </h2>
-      </div>
+    <section class="channel" data-ground="ember">
+      @if (sent(); as receipt) {
+        <div class="sent" role="status">
+          <h1 class="display">{{ state.t().contact.sentTitle }}</h1>
+          <p>{{ state.t().contact.sentBody }} <b>{{ receipt.email }}</b></p>
+          <p>{{ state.t().contact.reference }}: <b>{{ receipt.reference }}</b></p>
+          <button type="button" class="action" (click)="reset()">{{ state.t().contact.again }}</button>
+        </div>
+      } @else {
+        <h1 class="display">{{ state.t().contact.title }}</h1>
+        <form #formEl [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="field">
+            <label for="name">{{ state.t().contact.name }}</label>
+            <input id="name" type="text" autocomplete="name" formControlName="name" [attr.aria-invalid]="invalid('name')" aria-describedby="name-error" />
+            <p id="name-error" class="error">@if (invalid('name')) {{{ state.t().contact.errName }}}</p>
+          </div>
+          <div class="field">
+            <label for="email">{{ state.t().contact.email }}</label>
+            <input id="email" type="email" autocomplete="email" formControlName="email" [attr.aria-invalid]="invalid('email')" aria-describedby="email-error" />
+            <p id="email-error" class="error">@if (invalid('email')) {{{ state.t().contact.errEmail }}}</p>
+          </div>
+          <fieldset>
+            <legend>{{ state.t().contact.scope }}</legend>
+            @for (scope of scopes; track scope) {
+              <label class="choice"><input type="radio" formControlName="scope" [value]="scope" /><span>{{ state.t().contact.scopes[scope] }}</span></label>
+            }
+          </fieldset>
+          <fieldset>
+            <legend>{{ state.t().contact.timeline }}</legend>
+            @for (time of timelines; track time) {
+              <label class="choice"><input type="radio" formControlName="timeline" [value]="time" /><span>{{ state.t().contact.timelines[time] }}</span></label>
+            }
+          </fieldset>
+          <div class="field wide">
+            <label for="message">{{ state.t().contact.message }}</label>
+            <p id="message-hint" class="soft">{{ state.t().contact.messageHint }}</p>
+            <textarea id="message" rows="4" formControlName="message" [attr.aria-invalid]="invalid('message')" aria-describedby="message-hint message-error"></textarea>
+            <p id="message-error" class="error">@if (invalid('message')) {{{ state.t().contact.errMessage }}}</p>
+          </div>
 
-      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <!-- Form Column -->
-        <div class="lg:col-span-7">
-          @if (receiptRef(); as ref) {
-            <div class="rounded-xl border border-[#3fd09d]/35 bg-[#0c1a16] p-6">
-              <div class="flex items-center gap-2 text-[#3fd09d]">
-                <mat-icon class="text-[22px]">check_circle</mat-icon>
-                <h3 class="font-display text-lg font-bold text-white">{{ state.copy().contact.receivedTitle }}</h3>
-              </div>
-              <p class="mt-2 text-sm leading-relaxed text-slate-300">
-                {{ state.copy().contact.receivedBody }}
-              </p>
-              <p class="mt-4 font-mono text-xs tabular-nums text-slate-400">
-                {{ state.copy().contact.reference }} · <span class="text-slate-100">{{ ref }}</span>
-              </p>
-              <button
-                type="button"
-                (click)="resetForm()"
-                class="mt-5 inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/15 bg-white/[0.05] px-4 py-2 text-xs font-medium text-white hover:bg-white/10"
-              >
-                <mat-icon class="text-[16px]">edit</mat-icon>
-                <span>{{ state.copy().contact.sendAnother }}</span>
-              </button>
-            </div>
-          } @else {
-            <form
-              [formGroup]="contactForm"
-              (ngSubmit)="submit()"
-              novalidate
-              class="space-y-4"
-            >
-              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label for="contact-name" class="mb-1.5 block text-xs font-medium text-slate-200">
-                    {{ state.copy().contact.name }}
-                  </label>
-                  <input
-                    id="contact-name"
-                    type="text"
-                    formControlName="name"
-                    autocomplete="name"
-                    placeholder="Kenji Takahashi"
-                    class="w-full rounded-lg border border-white/12 bg-[#171312] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#ff5a36] focus:outline-none"
-                  />
-                  @if (showError('name')) {
-                    <p class="mt-1 text-xs text-[#ff8a6d]">{{ state.copy().contact.errName }}</p>
-                  }
-                </div>
-
-                <div>
-                  <label for="contact-email" class="mb-1.5 block text-xs font-medium text-slate-200">
-                    {{ state.copy().contact.email }}
-                  </label>
-                  <input
-                    id="contact-email"
-                    type="email"
-                    formControlName="email"
-                    autocomplete="email"
-                    placeholder="name@studio.com"
-                    class="w-full rounded-lg border border-white/12 bg-[#171312] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#ff5a36] focus:outline-none"
-                  />
-                  @if (showError('email')) {
-                    <p class="mt-1 text-xs text-[#ff8a6d]">{{ state.copy().contact.errEmail }}</p>
-                  }
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label for="contact-scope" class="mb-1.5 block text-xs font-medium text-slate-200">
-                    {{ state.copy().contact.scope }}
-                  </label>
-                  <select
-                    id="contact-scope"
-                    formControlName="scope"
-                    class="w-full rounded-lg border border-white/12 bg-[#171312] px-3.5 py-2.5 text-sm text-white focus:border-[#ff5a36] focus:outline-none"
-                  >
-                    @for (option of scopes; track option) {
-                      <option [value]="option">{{ option }}</option>
-                    }
-                  </select>
-                </div>
-
-                <div>
-                  <label for="contact-timeline" class="mb-1.5 block text-xs font-medium text-slate-200">
-                    {{ state.copy().contact.timeline }}
-                  </label>
-                  <select
-                    id="contact-timeline"
-                    formControlName="timeline"
-                    class="w-full rounded-lg border border-white/12 bg-[#171312] px-3.5 py-2.5 text-sm text-white focus:border-[#ff5a36] focus:outline-none"
-                  >
-                    <option value="Q1 2027">Q1 2027</option>
-                    <option value="Q2 2027">Q2 2027</option>
-                    <option value="Flexible">{{ state.copy().contact.flexible }}</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label for="contact-message" class="mb-1.5 block text-xs font-medium text-slate-200">
-                  {{ state.copy().contact.brief }}
-                </label>
-                <textarea
-                  id="contact-message"
-                  formControlName="message"
-                  rows="3"
-                  [placeholder]="state.copy().contact.briefPlaceholder"
-                  class="w-full resize-y rounded-lg border border-white/12 bg-[#171312] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#ff5a36] focus:outline-none"
-                ></textarea>
-                @if (showError('message')) {
-                  <p class="mt-1 text-xs text-[#ff8a6d]">{{ state.copy().contact.errMessage }}</p>
+          <div class="wide" role="alert">
+            @if (failure(); as reason) {
+              <div class="failure">
+                <p>{{ state.t().contact[reason] }}</p>
+                @if (reason !== 'errRate') {
+                  <a class="text-link" [href]="mailto()">{{ state.t().contact.openEmail }}</a>
                 }
               </div>
+            }
+          </div>
 
-              @if (serverError(); as err) {
-                <p role="alert" class="rounded-lg border border-[#ff5a36]/40 bg-[#ff5a36]/10 px-3.5 py-2.5 text-xs text-[#ffb09c]">
-                  {{ err }}
-                </p>
-              }
-
-              <button
-                type="submit"
-                [disabled]="submitting()"
-                class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#ff5a36] px-5 py-2.5 text-sm font-semibold text-[#110a08] transition-colors hover:bg-[#ff7252] disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap shrink-0"
-              >
-                <mat-icon class="text-[18px]">send</mat-icon>
-                <span>{{ submitting() ? state.copy().contact.sending : state.copy().contact.send }}</span>
+          <div class="wide end">
+            <button type="submit" class="action" [disabled]="sending()">
+              {{ sending() ? state.t().contact.sending : state.t().contact.send }}<app-icon name="arrow" />
+            </button>
+            <p>
+              {{ state.t().contact.orEmail }}
+              <a [href]="'mailto:' + email">{{ email }}</a>
+              <button type="button" class="copy" (click)="copyEmail()" [attr.aria-label]="copied() ? state.t().contact.copied : state.t().contact.copy">
+                <app-icon [name]="copied() ? 'check' : 'copy'" />
               </button>
-            </form>
-          }
-        </div>
-
-        <!-- Direct Contact & Links Column -->
-        <aside class="flex flex-col justify-between gap-6 border-t border-white/10 pt-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
-          <div class="space-y-4">
-            <div>
-              <p class="font-mono text-[11px] text-slate-400">{{ state.copy().contact.directEmail }}</p>
-              <div class="mt-1 flex flex-wrap items-center gap-2">
-                <a
-                  href="mailto:hello@taito.studio"
-                  class="font-display text-lg font-bold text-white hover:text-[#ff7d5e]"
-                >
-                  hello@taito.studio
-                </a>
-                <button
-                  type="button"
-                  (click)="copyEmail()"
-                  class="inline-flex min-h-8 items-center gap-1 rounded border border-white/12 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-slate-300 hover:bg-white/10 hover:text-white"
-                >
-                  <mat-icon class="text-[14px]">{{ copied() ? 'check' : 'content_copy' }}</mat-icon>
-                  <span>{{ copied() ? state.copy().contact.copied : state.copy().contact.copy }}</span>
-                </button>
-              </div>
-            </div>
-
-            <div>
-              <p class="font-mono text-[11px] text-slate-400">{{ state.copy().contact.studios }}</p>
-              <p class="mt-1 text-sm text-slate-200">Shibuya-ku, Tokyo · JST (UTC+9)</p>
-              <p class="text-sm text-slate-300">Kreis 4, Zurich · CET (UTC+1)</p>
-            </div>
+            </p>
           </div>
-
-          <div class="border-t border-white/10 pt-5">
-            <p class="font-mono text-[11px] text-slate-400">{{ state.copy().contact.elsewhere }}</p>
-            <ul class="mt-2.5 space-y-2 text-sm">
-              <li>
-                <a
-                  href="https://github.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 text-slate-200 hover:text-[#ff7d5e]"
-                >
-                  <span>GitHub</span>
-                  <mat-icon class="text-[15px]">north_east</mat-icon>
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://www.are.na"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 text-slate-200 hover:text-[#ff7d5e]"
-                >
-                  <span>Are.na</span>
-                  <mat-icon class="text-[15px]">north_east</mat-icon>
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://www.linkedin.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 text-slate-200 hover:text-[#ff7d5e]"
-                >
-                  <span>LinkedIn</span>
-                  <mat-icon class="text-[15px]">north_east</mat-icon>
-                </a>
-              </li>
-            </ul>
-          </div>
-        </aside>
-      </div>
+        </form>
+      }
     </section>
+  `,
+  styles: `
+    :host { display: block; min-height: 100%; }
+    h1 { margin-bottom: clamp(1.75rem, 4.5cqw, 3rem); font-size: clamp(2.5rem, 9cqw, 6rem); font-stretch: 100%; }
+    form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem clamp(1.5rem, 5cqw, 4rem); }
+    .wide { grid-column: 1 / -1; }
+    .field label, legend { font-weight: 750; }
+    .field input, textarea { display: block; width: 100%; min-height: 48px; padding: 0.4rem 0; border-bottom: 3px solid var(--on-screen); background: transparent; font-size: 1.1875rem; font-weight: 500; caret-color: var(--bone); transition: background 140ms, padding 140ms; }
+    .field input:hover, textarea:hover { background: rgb(255 255 255 / 0.1); }
+    .field input:focus, textarea:focus { outline: none; padding-inline: 0.75rem; background: var(--bone); }
+    textarea { resize: vertical; min-height: 96px; }
+    .error { min-height: 1.6em; padding-top: 0.25rem; font-size: 0.9375rem; font-weight: 750; }
+
+    fieldset { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.5rem; margin-bottom: 1.25rem; }
+    legend { margin-bottom: 0.5rem; }
+    .choice { position: relative; cursor: pointer; }
+    .choice input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .choice span { display: flex; align-items: center; min-height: 44px; padding: 0 0.875rem; border: 2px solid var(--on-screen); border-radius: var(--radius-control); font-weight: 600; transition: background 140ms; }
+    .choice:hover span { background: rgb(255 255 255 / 0.18); }
+    .choice input:checked + span { background: var(--on-screen); color: var(--screen); }
+    .choice input:focus-visible + span { outline: 3px solid var(--bone); outline-offset: 2px; }
+
+    .failure { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 2rem; margin-bottom: 1rem; padding: 0.75rem 1.25rem; background: var(--ink); color: var(--bone); --focus: var(--bone); }
+    .failure p { max-width: 52ch; }
+    .end { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 2rem; }
+    .end p { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; font-weight: 500; }
+    .end a { font-weight: 750; text-decoration: underline; text-underline-offset: 4px; }
+    .copy { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-control); }
+    .copy:hover { background: rgb(255 255 255 / 0.18); }
+    .sent { display: grid; align-content: center; justify-items: start; gap: 0.75rem; min-height: 80cqh; font-size: 1.1875rem; }
+    .sent h1 { margin-bottom: 0.5rem; }
+    .sent .action { margin-top: 1rem; font-size: 1rem; }
+
+    @container tube (max-width: 620px) { form { grid-template-columns: minmax(0, 1fr); } }
   `,
 })
 export class ChannelContact {
   private readonly http = inject(HttpClient);
+  private readonly formEl = viewChild<ElementRef<HTMLFormElement>>('formEl');
   readonly state = inject(CrtState);
 
-  readonly scopes = [
-    'Interactive Website',
-    'Brand & Motion System',
-    'Hardware / Product UI',
-    'Creative Direction',
-  ];
+  readonly email = CONTACT_EMAIL;
+  readonly scopes = SCOPES;
+  readonly timelines = TIMELINES;
 
-  readonly contactForm = new FormGroup({
+  readonly form = new FormGroup({
     name: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.minLength(2), Validators.maxLength(80)],
+      validators: [Validators.required, Validators.minLength(LIMITS.nameMin), Validators.maxLength(LIMITS.name)],
     }),
     email: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.email, Validators.maxLength(120)],
+      validators: [Validators.required, Validators.pattern(EMAIL_PATTERN), Validators.maxLength(LIMITS.email)],
     }),
-    scope: new FormControl('Interactive Website', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    timeline: new FormControl('Q1 2027', {nonNullable: true}),
+    scope: new FormControl<(typeof SCOPES)[number]>('website', {nonNullable: true}),
+    timeline: new FormControl<(typeof TIMELINES)[number]>('quarter', {nonNullable: true}),
     message: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.minLength(12), Validators.maxLength(1500)],
+      validators: [Validators.required, Validators.minLength(LIMITS.messageMin), Validators.maxLength(LIMITS.message)],
     }),
   });
 
-  readonly submitting = signal(false);
-  readonly serverError = signal<string | null>(null);
-  readonly receiptRef = signal<string | null>(null);
+  readonly sending = signal(false);
+  readonly failure = signal<Failure | null>(null);
+  readonly sent = signal<{reference: string; email: string} | null>(null);
   readonly copied = signal(false);
 
-  showError(field: 'name' | 'email' | 'message'): boolean {
-    const control = this.contactForm.controls[field];
-    return control.invalid && (control.dirty || control.touched);
+  invalid(field: 'name' | 'email' | 'message'): boolean {
+    const control = this.form.controls[field];
+    return control.invalid && control.touched && (control.dirty || this.attempted);
   }
+  private attempted = false;
 
   submit(): void {
-    this.serverError.set(null);
-    if (this.contactForm.invalid) {
-      this.contactForm.markAllAsTouched();
+    this.failure.set(null);
+    this.attempted = true;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      const first = (['name', 'email', 'message'] as const).find((field) => this.form.controls[field].invalid);
+      this.formEl()?.nativeElement.querySelector<HTMLElement>(`#${first}`)?.focus();
       return;
     }
 
-    this.submitting.set(true);
-    const payload = this.contactForm.getRawValue();
-
-    this.http.post<ContactApiResponse>('/api/contact', payload).subscribe({
-      next: (res) => {
-        this.submitting.set(false);
-        if (res.ok && res.reference) {
-          this.receiptRef.set(res.reference);
-          this.state.pulseAudio(0.7, 280);
-        } else {
-          this.serverError.set(res.error ?? 'Could not submit inquiry. Please try again.');
-        }
+    this.sending.set(true);
+    const payload = this.form.getRawValue();
+    this.http.post<ContactResponse>('/api/contact', payload).subscribe({
+      next: ({reference}) => {
+        this.sending.set(false);
+        this.sent.set({reference, email: payload.email});
+        this.state.pulseAudio(0.7, 280);
       },
-      error: (err) => {
-        this.submitting.set(false);
-        const msg = err?.error?.error ?? 'Network error while sending message. Please email hello@taito.studio directly.';
-        this.serverError.set(msg);
+      error: (error: HttpErrorResponse) => {
+        this.sending.set(false);
+        this.failure.set(error.status === 429 ? 'errRate' : error.status >= 500 ? 'errUnavailable' : 'errNetwork');
       },
     });
   }
 
-  resetForm(): void {
-    this.receiptRef.set(null);
-    this.serverError.set(null);
-    this.contactForm.reset({
-      name: '',
-      email: '',
-      scope: 'Interactive Website',
-      timeline: 'Q1 2027',
-      message: '',
-    });
+  mailto(): string {
+    const {name, email, scope, timeline, message} = this.form.getRawValue();
+    const t = this.state.t().contact;
+    const body = [message, '', `${name} <${email}>`, `${t.scope}: ${t.scopes[scope]}`, `${t.timeline}: ${t.timelines[timeline]}`];
+    return `mailto:${this.email}?subject=${encodeURIComponent(t.subject)}&body=${encodeURIComponent(body.join('\n'))}`;
+  }
+
+  reset(): void {
+    this.sent.set(null);
+    this.attempted = false;
+    this.form.reset();
   }
 
   async copyEmail(): Promise<void> {
     try {
-      await navigator.clipboard.writeText('hello@taito.studio');
+      await navigator.clipboard.writeText(this.email);
       this.copied.set(true);
       setTimeout(() => this.copied.set(false), 1800);
     } catch {
