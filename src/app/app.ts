@@ -1,28 +1,20 @@
 import {isPlatformBrowser} from '@angular/common';
-import {
-  AfterViewInit,
-  ChangeDetectionStrategy,
-  Component,
-  ElementRef,
-  PLATFORM_ID,
-  computed,
-  inject,
-  signal,
-  viewChild,
-} from '@angular/core';
-import {NavigationEnd, Router} from '@angular/router';
-import {animate} from 'motion';
+import {ChangeDetectionStrategy, Component, PLATFORM_ID, computed, inject} from '@angular/core';
+import {NavigationEnd, Router, RouterLink} from '@angular/router';
 import {filter} from 'rxjs';
-import {CHANNELS, ChannelId} from './data/studio-data';
+import {CHANNELS} from './data/studio-data';
 import {CrtState} from './services/crt-state';
 import {ChannelAbout} from './components/channel-about/channel-about';
 import {ChannelContact} from './components/channel-contact/channel-contact';
+import {ChannelLost} from './components/channel-lost/channel-lost';
 import {ChannelHome} from './components/channel-home/channel-home';
 import {ChannelLab} from './components/channel-lab/channel-lab';
 import {ChannelWork} from './components/channel-work/channel-work';
 import {CrtChassis} from './components/crt-chassis/crt-chassis';
+import {Logo} from './components/logo/logo';
 import {StudioDeck} from './components/studio-deck/studio-deck';
 import {StudioSpeaker} from './components/studio-speaker/studio-speaker';
+import {Tuner} from './components/tuner/tuner';
 
 @Component({
   selector: 'app-root',
@@ -35,33 +27,28 @@ import {StudioSpeaker} from './components/studio-speaker/studio-speaker';
     ChannelAbout,
     ChannelLab,
     ChannelContact,
+    ChannelLost,
+    Logo,
+    RouterLink,
+    Tuner,
   ],
   templateUrl: './app.html',
+  styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(window:keydown)': 'handleKeydown($event)',
     '(window:pointermove)': 'handlePointerMove($event)',
   },
 })
-export class App implements AfterViewInit {
+export class App {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly router = inject(Router);
   readonly state = inject(CrtState);
 
-  private readonly stageRef = viewChild<ElementRef<HTMLElement>>('stageRef');
+  /** Colour of the picture, which the bezel and the room pick up. */
+  readonly ground = computed(() => (this.state.lost() ? 'ink' : this.state.activeChannel().ground));
+  readonly light = computed(() => (this.state.poweredOn() ? this.ground() : 'off'));
 
-  readonly channels = CHANNELS;
-  readonly today = signal<Date>(new Date(2026, 11, 29));
-  readonly currentYear = computed(() => this.today().getFullYear());
-  readonly calendarMonth = computed(() =>
-    this.today().toLocaleString('en-US', {month: 'short'}),
-  );
-  readonly calendarDay = computed(() => this.today().getDate().toString().padStart(2, '0'));
-  readonly calendarWeekday = computed(() =>
-    this.today().toLocaleString('en-US', {weekday: 'short'}),
-  );
-
-  // Subtle GPU-composited wall prop parallax transforms
   readonly posterParallax = computed(() => {
     if (this.state.reducedMotion()) return 'rotate(2deg)';
     const x = (this.state.pointerX() * -8).toFixed(1);
@@ -69,20 +56,9 @@ export class App implements AfterViewInit {
     return `translate3d(${x}px, ${y}px, 0) rotate(2deg)`;
   });
 
-  readonly calendarParallax = computed(() => {
-    if (this.state.reducedMotion()) return 'rotate(-3deg)';
-    const x = (this.state.pointerX() * -6).toFixed(1);
-    const y = (this.state.pointerY() * -4).toFixed(1);
-    return `translate3d(${x}px, ${y}px, 0) rotate(-3deg)`;
-  });
-
   private pointerFramePending = false;
 
   constructor() {
-    if (isPlatformBrowser(this.platformId)) {
-      this.today.set(new Date());
-    }
-
     this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
       .subscribe((event) => {
@@ -90,24 +66,9 @@ export class App implements AfterViewInit {
       });
   }
 
-  ngAfterViewInit(): void {
-    if (!isPlatformBrowser(this.platformId) || this.state.reducedMotion()) {
-      return;
-    }
-    const stage = this.stageRef()?.nativeElement;
-    if (stage) {
-      animate(
-        stage,
-        {opacity: [0, 1], y: [18, 0]},
-        {duration: 0.65, ease: [0.16, 1, 0.3, 1]},
-      );
-    }
-    // Trigger brief cold boot calibration card on initial load
-    this.state.startBootSequence();
-  }
-
-  navigate(id: ChannelId): void {
-    this.state.selectChannel(id);
+  focusScreen(event: Event): void {
+    event.preventDefault();
+    document.getElementById('screen')?.focus();
   }
 
   handlePointerMove(event: PointerEvent): void {
