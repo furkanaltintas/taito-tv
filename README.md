@@ -24,19 +24,19 @@
 |---|---|
 | ![Anten yana yatınca karlanan görüntü](docs/media/karli.webp) | ![Kanal 88: çizgilerden bir denizin üstünde batan turuncu nokta](docs/media/kanal-88.webp) |
 | **Sarma** | **Oyun kaseti** |
-| ![İleri sarılırken VHS çizgileri](docs/media/sarma.webp) | ![Nokta oyunu: iki raket ve turuncu top](docs/media/oyun.webp) |
+| ![İleri sarılırken VHS çizgileri](docs/media/sarma.webp) | ![Dot oyunu: iki raket ve turuncu top](docs/media/oyun.webp) |
 
 - **Anten:** Sürükle, görüntü karlanır ya da netleşir. Sağa doğru bir açıda, hiçbir listede olmayan kanal 88 açılır.
 - **Sarma:** Kaset takılıyken sarma tuşlarını basılı tut. Telefonda önceki ve sonraki tuşları basılı tutunca aynı işi yapar.
 - **Vurma:** Görüntü arada kayar, kasaya vurunca düzelir. Kimse uğraşmazsa kendi düzelir. Sağlam televizyona arka arkaya üç kez vurmak da görüntüyü kaydırır.
-- **Oyun kaseti:** Raftaki son kaset Nokta, televizyona karşı bir raket oyunu. Beşe ilk ulaşan kazanır.
+- **Oyun kaseti:** Raftaki son kaset Dot, televizyona karşı bir raket oyunu. Beşe ilk ulaşan kazanır.
 - **Telefondan kumanda:** Kaset çalardaki kumanda düğmesi ekranda bir QR kod açar. Kodu okutan telefon kanalları, kasetleri, sesi ve ışığı yönetir.
 
 ## Telefonda
 
 | Giriş | İşler | Proje | Oyun | Kumanda |
 |---|---|---|---|---|
-| ![Telefonda giriş kanalı](docs/media/mobil-giris.webp) | ![Telefonda kaset rafı](docs/media/mobil-isler.webp) | ![Telefonda açık proje](docs/media/mobil-proje.webp) | ![Telefonda Nokta oyunu](docs/media/mobil-oyun.webp) | ![Telefonda kumanda](docs/media/mobil-kumanda.webp) |
+| ![Telefonda giriş kanalı](docs/media/mobil-giris.webp) | ![Telefonda kaset rafı](docs/media/mobil-isler.webp) | ![Telefonda açık proje](docs/media/mobil-proje.webp) | ![Telefonda Dot oyunu](docs/media/mobil-oyun.webp) | ![Telefonda kumanda](docs/media/mobil-kumanda.webp) |
 
 ## Öne çıkanlar
 
@@ -44,7 +44,6 @@
 - **Kasetler:** Proje açılınca kaset raftan çıkar, döner ve cihaza girer. Çıkarınca raftaki yerine döner. Herhangi bir basış sahneyi atlar.
 - **Oda ışığı:** Oda rengini ekrandan alır, televizyon kapanınca kararır.
 - **Gerçek adresler:** Her kanalın ve projenin kendi linki var. Geri tuşu ve paylaşılan linkler çalışır.
-- **İki dil:** Türkçe ve İngilizce. Dil tarayıcıdan belirlenir, seçim hatırlanır.
 - **Erişilebilirlik:** Klavyeyle gezilebilir. Hareketi azaltmayı seçen ziyaretçilerde sahneler oynamaz.
 
 ## Klavye
@@ -98,7 +97,7 @@ Sunucu yoksa (örneğin sadece statik dosyalar yayınlandıysa) aynı kumanda ek
 ## Nerede ne var
 
 - `src/app/data/projects.ts`: projeler. Yeni proje eklemek adresini, kasetini ve site haritasını da oluşturur.
-- `src/app/data/copy.ts`: Türkçe ve İngilizce metinler.
+- `src/app/data/copy.ts`: sitedeki metinler (İngilizce).
 - `src/app/data/contact.ts`: iletişim adresi ve form kuralları.
 - `src/styles/tokens.css`: renkler, yazı tipleri, ekran zeminleri.
 - `src/app/components/channel-*`: her kanal kendi klasöründe.
