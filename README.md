@@ -1,10 +1,10 @@
 # Taito
 
-Çalışan bir televizyonun içinde yaşayan portfolyo sitesi. Kanallar arasında gezilir, projeler kaset olarak takılır, Lab kanalında klavyeyle nota çalınır.
+Çalışan bir televizyonun içinde yaşayan portfolyo sitesi. Kanallar arasında gezilir, projeler kaset olarak takılır, anten ayarlanır, kaset sarılır, görüntü bozulunca kasaya vurulur. Son kaset bir oyun, kumanda da telefonun.
 
-[![Bir projenin kaset olarak televizyona takılması](docs/media/tanitim.webp)](docs/media/tanitim.mp4)
+[![Antenle gizli kanalın bulunması ve bir projenin kaset olarak takılması](docs/media/tanitim.webp)](docs/media/tanitim.mp4)
 
-**[Tanıtım videosunu izle (MP4, 25 saniye, sessiz)](docs/media/tanitim.mp4)**
+**[Tanıtım videosunu izle (MP4, 32 saniye, sessiz)](docs/media/tanitim.mp4)**
 
 ## Ekranlar
 
@@ -18,11 +18,25 @@
 | **İletişim** | **404** |
 | ![İletişim kanalı: proje formu](docs/media/iletisim.webp) | ![Bulunamayan sayfa: bu frekansta yayın yok](docs/media/404.webp) |
 
-### Telefonda
+## Televizyonla oyna
 
-| Giriş | İşler | Proje |
-|---|---|---|
-| ![Telefonda giriş kanalı](docs/media/mobil-giris.webp) | ![Telefonda kaset rafı](docs/media/mobil-isler.webp) | ![Telefonda açık proje](docs/media/mobil-proje.webp) |
+| Anten | Gizli kanal |
+|---|---|
+| ![Anten yana yatınca karlanan görüntü](docs/media/karli.webp) | ![Kanal 88: çizgilerden bir denizin üstünde batan turuncu nokta](docs/media/kanal-88.webp) |
+| **Sarma** | **Oyun kaseti** |
+| ![İleri sarılırken VHS çizgileri](docs/media/sarma.webp) | ![Nokta oyunu: iki raket ve turuncu top](docs/media/oyun.webp) |
+
+- **Anten:** Sürükle, görüntü karlanır ya da netleşir. Sağa doğru bir açıda, hiçbir listede olmayan kanal 88 açılır.
+- **Sarma:** Kaset takılıyken sarma tuşlarını basılı tut. Telefonda önceki ve sonraki tuşları basılı tutunca aynı işi yapar.
+- **Vurma:** Görüntü arada kayar, kasaya vurunca düzelir. Kimse uğraşmazsa kendi düzelir. Sağlam televizyona arka arkaya üç kez vurmak da görüntüyü kaydırır.
+- **Oyun kaseti:** Raftaki son kaset Nokta, televizyona karşı bir raket oyunu. Beşe ilk ulaşan kazanır.
+- **Telefondan kumanda:** Kaset çalardaki kumanda düğmesi ekranda bir QR kod açar. Kodu okutan telefon kanalları, kasetleri, sesi ve ışığı yönetir.
+
+## Telefonda
+
+| Giriş | İşler | Proje | Oyun | Kumanda |
+|---|---|---|---|---|
+| ![Telefonda giriş kanalı](docs/media/mobil-giris.webp) | ![Telefonda kaset rafı](docs/media/mobil-isler.webp) | ![Telefonda açık proje](docs/media/mobil-proje.webp) | ![Telefonda Nokta oyunu](docs/media/mobil-oyun.webp) | ![Telefonda kumanda](docs/media/mobil-kumanda.webp) |
 
 ## Öne çıkanlar
 
@@ -42,6 +56,8 @@
 | `P` | Televizyonu açar, kapatır |
 | `M` | Sesi açar, kapatır |
 | `L` | Oda lambasını açar, kapatır |
+| `R` `F` | Basılı tut: geri ve ileri sarar |
+| `T` | Televizyona vurur |
 | `0` | Test kartı |
 | `Esc` | Kaseti çıkarır, pencereyi kapatır |
 | `?` | Yardım |
@@ -66,6 +82,18 @@ Hiçbir anahtar veya hesap gerekmez. Yayına alırken ayarlanacaklar `.env.examp
 | `NG_ALLOWED_HOSTS` | Ek alan adları, virgülle ayrılmış. |
 | `CONTACT_WEBHOOK_URL` | İletişim formunun mesajları ilettiği adres. Boşsa form e-posta önerir. |
 
+### Telefondan kumandayı denemek
+
+Kumanda sitenin kendi Express sunucusuyla çalışır, ayrı bir hesap ya da servis istemez. Bilgisayarında denerken telefon aynı ağda olmalı ve siteyi bilgisayarın ağ adresiyle açmalısın:
+
+```bash
+npm run build
+NG_ALLOWED_HOSTS=192.168.1.20 npm run serve:ssr:app   # kendi ağ adresini yaz
+# PowerShell: $env:NG_ALLOWED_HOSTS="192.168.1.20"; npm run serve:ssr:app
+```
+
+Sonra bilgisayarda `http://192.168.1.20:4000` adresini aç. Bağlantılar sunucunun belleğinde tutulduğu için yayında site **tek sunucu süreci** olarak çalışmalı. Birden fazla kopyada ya da sunucusuz barındırmada telefon televizyonu bulamayabilir.
+
 ## Nerede ne var
 
 - `src/app/data/projects.ts`: projeler. Yeni proje eklemek adresini, kasetini ve site haritasını da oluşturur.
@@ -74,6 +102,9 @@ Hiçbir anahtar veya hesap gerekmez. Yayına alırken ayarlanacaklar `.env.examp
 - `src/styles/tokens.css`: renkler, yazı tipleri, ekran zeminleri.
 - `src/app/components/channel-*`: her kanal kendi klasöründe.
 - `src/app/components/tape-scene`: kasetin ekrandan çıkıp cihaza girdiği ve geri döndüğü sahne.
+- `src/app/components/antenna`, `dot-game`, `crt-remote`, `remote-pad`: anten, oyun, QR kod ekranı ve telefondaki kumanda.
+- `src/app/services`: `reception` (anten), `tape-wind` (sarma), `set-fault` (vurma), `remote-link` (kumanda).
+- `src/remote-relay.ts`: telefonla televizyon arasındaki bağlantı.
 - `docs/media`: bu sayfadaki görseller ve video.
 
 ## Kullanılanlar
