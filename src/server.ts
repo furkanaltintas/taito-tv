@@ -11,7 +11,23 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
 app.disable('x-powered-by');
+// One proxy hop (Cloud Run / AI Studio) sits in front, so req.ip is the visitor's real address.
+app.set('trust proxy', 1);
 app.use(express.json({limit: '32kb'}));
+
+// Angular only server-renders for hosts it trusts. APP_URL covers the deployed address,
+// NG_ALLOWED_HOSTS (comma separated) covers any extra custom domains.
+const rawAppUrl = process.env['APP_URL'];
+const appUrl = rawAppUrl && URL.canParse(rawAppUrl) ? new URL(rawAppUrl) : null;
+const allowedHosts = [
+  'localhost',
+  '127.0.0.1',
+  ...(appUrl ? [appUrl.hostname] : []),
+  ...(process.env['NG_ALLOWED_HOSTS'] ?? '')
+    .split(',')
+    .map((host) => host.trim())
+    .filter(Boolean),
+];
 
 // Security headers (kept iframe-compatible for AI Studio preview)
 app.use((req, res, next) => {
@@ -63,8 +79,11 @@ const VALID_SCOPES = new Set([
 ]);
 
 app.post('/api/contact', (req, res) => {
-  const clientIp = (req.headers['x-forwarded-for']?.toString().split(',')[0] || req.socket.remoteAddress || 'local').trim();
+  const clientIp = req.ip ?? 'local';
   const now = Date.now();
+  for (const [ip, stamps] of submissionLog) {
+    if (stamps.every((ts) => now - ts >= RATE_WINDOW_MS)) submissionLog.delete(ip);
+  }
   const recent = (submissionLog.get(clientIp) || []).filter((ts) => now - ts < RATE_WINDOW_MS);
 
   if (recent.length >= RATE_MAX_REQUESTS) {
@@ -113,16 +132,42 @@ app.post('/api/contact', (req, res) => {
   });
 });
 
-// Expose static files from /browser
+const PUBLIC_PATHS = ['/', '/work', '/about', '/lab', '/contact'];
+
+function siteOrigin(req: express.Request): string {
+  return appUrl?.origin ?? `${req.protocol}://${req.get('host')}`;
+}
+
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain').send(`User-agent: *\nAllow: /\n\nSitemap: ${siteOrigin(req)}/sitemap.xml\n`);
+});
+
+app.get('/sitemap.xml', (req, res) => {
+  const origin = siteOrigin(req);
+  const urls = PUBLIC_PATHS.map((path) => `  <url><loc>${origin}${path}</loc></url>`).join('\n');
+  res
+    .type('application/xml')
+    .send(
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+    );
+});
+
+// Fingerprinted bundles never change; everything else is revalidated after a day.
 app.use(
   express.static(browserDistFolder, {
-    maxAge: '1y',
     index: false,
     redirect: false,
+    setHeaders: (res, path) => {
+      const fingerprinted = /-[A-Z0-9]{8}\.(?:js|css|woff2?)$/.test(path);
+      res.setHeader(
+        'Cache-Control',
+        fingerprinted ? 'public, max-age=31536000, immutable' : 'public, max-age=86400',
+      );
+    },
   }),
 );
 
-const angularApp = new AngularNodeAppEngine();
+const angularApp = new AngularNodeAppEngine({allowedHosts});
 
 app.use((req, res, next) => {
   angularApp
