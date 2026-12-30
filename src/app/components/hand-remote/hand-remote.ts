@@ -157,6 +157,7 @@ export class HandRemote implements OnDestroy {
       if (!this.ready) return;
       untracked(() => this.settle());
       const inside = this.body().nativeElement.contains(document.activeElement);
+      if (held) this.body().nativeElement.style.visibility = 'visible';
       setTimeout(() => {
         if (held) this.first().nativeElement.focus({preventScroll: true});
         else if (inside) (this.waits() ? this.pick()?.nativeElement : document.querySelector<HTMLElement>('.remote-key'))?.focus({preventScroll: true});
