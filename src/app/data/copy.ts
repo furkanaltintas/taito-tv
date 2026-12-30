@@ -36,7 +36,7 @@ const en = {
     lampOff: 'Turn the room light off',
     help: 'Keyboard shortcuts',
   },
-  osd: {sound: 'Sound', on: 'on', off: 'off', light: 'Light', motion: 'Motion', picture: 'Picture', brightness: 'Brightness', degauss: 'Degauss', lost: 'No signal'},
+  osd: {sound: 'Sound', on: 'on', off: 'off', light: 'Light', motion: 'Motion', picture: 'Picture', brightness: 'Brightness', degauss: 'Degauss', lost: 'No signal', play: 'Play'},
   help: {
     title: 'Keyboard shortcuts',
     close: 'Close',
@@ -178,7 +178,7 @@ const tr: Copy = {
     lampOff: 'Odanın ışığını söndür',
     help: 'Klavye kısayolları',
   },
-  osd: {sound: 'Ses', on: 'açık', off: 'kapalı', light: 'Işık', motion: 'Hareket', picture: 'Görüntü', brightness: 'Parlaklık', degauss: 'Degauss', lost: 'Sinyal yok'},
+  osd: {sound: 'Ses', on: 'açık', off: 'kapalı', light: 'Işık', motion: 'Hareket', picture: 'Görüntü', brightness: 'Parlaklık', degauss: 'Degauss', lost: 'Sinyal yok', play: 'Oynat'},
   help: {
     title: 'Klavye kısayolları',
     close: 'Kapat',
