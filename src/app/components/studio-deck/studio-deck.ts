@@ -3,28 +3,32 @@ import {RouterLink} from '@angular/router';
 import {PROJECTS} from '../../data/projects';
 import {CrtState} from '../../services/crt-state';
 import {Icon} from '../icon/icon';
+import {TapeSpine} from '../tape-spine/tape-spine';
 
 /** The deck plays projects: the open case study is the loaded tape. */
 @Component({
   selector: 'app-studio-deck',
-  imports: [Icon, RouterLink],
+  imports: [Icon, RouterLink, TapeSpine],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="deck" [class.loaded]="tape()" [attr.aria-label]="state.t().deck.label">
+    <section class="deck" [attr.aria-label]="state.t().deck.label">
       <div class="bay">
-        <a class="window" [routerLink]="tape() ? null : ['/work', first.id]" [attr.aria-label]="tape() ? null : state.t().deck.load">
-          <span class="reel" [class.spin]="spinning()" aria-hidden="true"></span>
-          <span class="label">
-            @if (tape(); as project) {
-              <b>{{ project.title }}</b> {{ project.year }}
-            } @else {
-              {{ state.t().deck.empty }}
-            }
-          </span>
-          <span class="reel" [class.spin]="spinning()" aria-hidden="true"></span>
+        <a
+          class="window tape-slot"
+          [class.open]="state.deckOpen()"
+          [class.nudge]="state.tapeId() && !state.deckOpen()"
+          [routerLink]="target() ? null : ['/work', first.id]"
+          [attr.aria-label]="target() ? null : state.t().deck.load"
+        >
+          @if (tape(); as project) {
+            <app-tape-spine [project]="project" [spinning]="spinning()" />
+          } @else if (!state.deckOpen()) {
+            <span class="empty">{{ state.t().deck.empty }}</span>
+          }
+          <span class="flap" aria-hidden="true"></span>
         </a>
         <div class="transport">
-          @if (tape()) {
+          @if (target()) {
             <a class="key" [routerLink]="['/work', neighbour(-1).id]" [attr.aria-label]="state.t().deck.prev"><app-icon name="prev" /></a>
             <a class="key" [routerLink]="['/work', neighbour(1).id]" [attr.aria-label]="state.t().deck.next"><app-icon name="next" /></a>
             <a class="key" routerLink="/work" [attr.aria-label]="state.t().deck.eject"><app-icon name="eject" /></a>
@@ -57,15 +61,17 @@ import {Icon} from '../icon/icon';
     .deck { display: flex; justify-content: space-between; gap: 24px; height: 68px; padding: 11px 18px 0; border-radius: 4px 4px 10px 10px; background: linear-gradient(#252825, var(--plastic-low) 30%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 18px 24px -6px rgb(0 0 0 / 0.7); }
     .bay, .transport, .switches { display: flex; gap: 8px; }
     .bay { gap: 14px; min-width: 0; }
-    .window { display: flex; align-items: center; gap: 12px; width: 330px; height: 42px; padding: 0 12px; border-radius: 3px; background: var(--recess); box-shadow: inset 0 2px 5px #000; color: var(--plate-muted); font-size: 0.875rem; }
-    .label { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; line-height: 28px; border-radius: 2px; }
-    .loaded .label { background: var(--bone); color: var(--ink); }
-    .reel { flex: none; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle, var(--recess) 0 26%, transparent 27%), repeating-conic-gradient(var(--plate-faint) 0 22deg, #222 22deg 60deg); opacity: 0.35; }
-    .loaded .reel { opacity: 1; }
-    .spin { animation: reel 3.6s linear infinite; }
+    .window { position: relative; display: block; width: 330px; height: 42px; border-radius: 3px; background: #050606; color: var(--plate-muted); font-size: 0.875rem; perspective: 400px; }
+    .window::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; box-shadow: inset 0 3px 7px #000, inset 0 0 0 1px #000; pointer-events: none; }
+    .empty { display: grid; place-items: center; height: 100%; }
+    /* Smoked flap over the slot. It swings in to let a tape through. */
+    .flap { position: absolute; inset: 0; z-index: 2; border-radius: inherit; background: linear-gradient(rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.03) 45%, rgb(0 0 0 / 0.16) 46%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); transform-origin: 50% 0; transition: transform 220ms var(--ease-out); pointer-events: none; }
+    .open .flap { transform: rotateX(82deg); }
+    /* The tape drops the last few millimetres onto the spindles. */
+    .nudge app-tape-spine { animation: seat 260ms var(--ease-out); }
+    @keyframes seat { 0% { transform: translateY(-2px); } 45% { transform: translateY(2px); } }
     .load { white-space: nowrap; padding: 0 14px; font-size: 0.875rem; font-weight: 600; }
     .small-only { display: none; }
-    @keyframes reel { to { rotate: 360deg; } }
 
     @media (max-width: 1023px) {
       .deck { height: 60px; padding: 8px 10px 0; gap: 10px; }
@@ -75,8 +81,11 @@ import {Icon} from '../icon/icon';
       .bay { flex: 1; }
       .window { flex: 1; width: auto; }
     }
+    /* On a phone the slot gets its own row, so the tape still has somewhere to go. */
     @media (max-width: 639px) {
-      .window { display: none; }
+      .deck { flex-wrap: wrap; height: 104px; gap: 8px 6px; }
+      .bay { display: contents; }
+      .window { flex: none; order: -1; width: 100%; height: 38px; }
       .switches { gap: 6px; }
       .load { padding: 0 12px; }
     }
@@ -89,7 +98,9 @@ export class StudioDeck {
   readonly state = inject(CrtState);
   readonly first = PROJECTS[0];
 
-  readonly tape = computed(() => PROJECTS.find((project) => project.id === this.state.projectId()) ?? null);
+  readonly tape = computed(() => PROJECTS.find((project) => project.id === this.state.tapeId()) ?? null);
+  /** The buttons follow the request, so pressing next twice quickly moves two tapes on. */
+  readonly target = computed(() => this.state.projectId());
   readonly spinning = computed(
     () => !!this.tape() && this.state.poweredOn() && this.state.ambientLoop() && !this.state.reducedMotion(),
   );

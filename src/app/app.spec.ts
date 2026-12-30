@@ -35,8 +35,18 @@ describe('App', () => {
     await open('/work/forma-foundry');
     expect(state.projectId()).toBe('forma-foundry');
     expect(element.querySelector('h1.display')?.textContent).toBe('Forma');
-    expect(element.querySelector('app-studio-deck .label')?.textContent).toContain('Forma');
+    expect(element.querySelector('.tape-slot')?.textContent).toContain('Forma');
     expect(TestBed.inject(Title).getTitle()).toBe('Forma | Taito');
+  });
+
+  it('changes and ejects tapes at once when motion is reduced', async () => {
+    await open('/work');
+    await TestBed.inject(Router).navigateByUrl('/work/kuro-radio');
+    TestBed.tick();
+    expect(state.tapeId()).toBe('kuro-radio');
+    await TestBed.inject(Router).navigateByUrl('/work');
+    TestBed.tick();
+    expect(state.tapeId()).toBeNull();
   });
 
   it('shows the lost channel for unknown pages and unknown projects', async () => {

@@ -14,6 +14,7 @@ import {CrtChassis} from './components/crt-chassis/crt-chassis';
 import {Logo} from './components/logo/logo';
 import {StudioDeck} from './components/studio-deck/studio-deck';
 import {StudioSpeaker} from './components/studio-speaker/studio-speaker';
+import {TapeScene} from './components/tape-scene/tape-scene';
 import {Tuner} from './components/tuner/tuner';
 
 @Component({
@@ -30,6 +31,7 @@ import {Tuner} from './components/tuner/tuner';
     ChannelLost,
     Logo,
     RouterLink,
+    TapeScene,
     Tuner,
   ],
   templateUrl: './app.html',
