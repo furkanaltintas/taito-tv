@@ -8,6 +8,7 @@ import {CrtState} from './services/crt-state';
 import {Reception} from './services/reception';
 import {RemoteLink} from './services/remote-link';
 import {SetFault} from './services/set-fault';
+import {Stage} from './services/stage';
 import {ChannelAbout} from './components/channel-about/channel-about';
 import {ChannelContact} from './components/channel-contact/channel-contact';
 import {ChannelLost} from './components/channel-lost/channel-lost';
@@ -18,6 +19,7 @@ import {CrtChassis} from './components/crt-chassis/crt-chassis';
 import {RemotePad} from './components/remote-pad/remote-pad';
 import {HandRemote} from './components/hand-remote/hand-remote';
 import {Logo} from './components/logo/logo';
+import {SetStage} from './components/set-stage/set-stage';
 import {StudioDeck} from './components/studio-deck/studio-deck';
 import {StudioSpeaker} from './components/studio-speaker/studio-speaker';
 import {TapeScene} from './components/tape-scene/tape-scene';
@@ -39,6 +41,7 @@ import {Tuner} from './components/tuner/tuner';
     Logo,
     RemotePad,
     RouterLink,
+    SetStage,
     TapeScene,
     Tuner,
   ],
@@ -57,6 +60,7 @@ export class App {
   private readonly reception = inject(Reception);
   private readonly fault = inject(SetFault);
   readonly remote = inject(RemoteLink);
+  readonly stage = inject(Stage);
 
   /** Colour of the picture, which the bezel and the room pick up. */
   readonly ground = computed(() => (this.state.lost() || this.reception.hiddenStation() ? 'ink' : this.state.activeChannel().ground));

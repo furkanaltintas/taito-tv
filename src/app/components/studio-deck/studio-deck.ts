@@ -110,6 +110,7 @@ import {WindKey} from './wind-key';
     .small-only { display: none; }
     .key { flex: none; }
     .down { transform: translateY(2px); background: #2b2e2b; box-shadow: 0 1px 0 #0c0d0c; color: #f3dc8f; }
+    :host-context(.staged) .deck { background: none; box-shadow: none; }
     @media (max-width: 1199px) { .counter { display: none; } }
 
     @media (max-width: 1023px) {

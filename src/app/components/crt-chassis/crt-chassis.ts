@@ -5,6 +5,7 @@ import {Reception} from '../../services/reception';
 import {RemoteLink} from '../../services/remote-link';
 import {SetFault} from '../../services/set-fault';
 import {SoundFx} from '../../services/sound-fx';
+import {Stage} from '../../services/stage';
 import {TapeWind} from '../../services/tape-wind';
 import {Antenna} from '../antenna/antenna';
 import {ChannelNight} from '../channel-night/channel-night';
@@ -84,9 +85,10 @@ import {LedClock} from '../led-clock/led-clock';
           </svg>
           <svg class="bezel" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
             <path fill-rule="evenodd" d="M-.1-.1H1.1V1.1H-.1ZM.04 .024 Q.5 -.012 .96 .024 Q.984 .026 .987 .06 Q1.009 .5 .987 .94 Q.984 .974 .96 .976 Q.5 1.012 .04 .976 Q.016 .974 .013 .94 Q-.009 .5 .013 .06 Q.016 .026 .04 .024Z" />
-            <path class="lip" d="M.04 .024 Q.5 -.012 .96 .024 Q.984 .026 .987 .06 Q1.009 .5 .987 .94 Q.984 .974 .96 .976 Q.5 1.012 .04 .976 Q.016 .974 .013 .94 Q-.009 .5 .013 .06 Q.016 .026 .04 .024Z" />
+            <path class="gap" d="M.04 .024 Q.5 -.012 .96 .024 Q.984 .026 .987 .06 Q1.009 .5 .987 .94 Q.984 .974 .96 .976 Q.5 1.012 .04 .976 Q.016 .974 .013 .94 Q-.009 .5 .013 .06 Q.016 .026 .04 .024Z" />
             <path class="rim" d="M.04 .024 Q.5 -.012 .96 .024 Q.984 .026 .987 .06 Q1.009 .5 .987 .94 Q.984 .974 .96 .976 Q.5 1.012 .04 .976 Q.016 .974 .013 .94 Q-.009 .5 .013 .06 Q.016 .026 .04 .024Z" />
           </svg>
+          <canvas class="lip" aria-hidden="true"></canvas>
         </div>
       </div>
 
@@ -180,8 +182,8 @@ import {LedClock} from '../led-clock/led-clock';
     .bezel { position: absolute; inset: 0; z-index: 21; width: 100%; height: 100%; pointer-events: none; }
     .bezel path { fill: var(--rim); transition: fill 500ms; }
     /* Where glass meets plastic: a dark gap, then an edge that takes the light. */
-    .bezel path.lip, .bezel path.rim { fill: none; vector-effect: non-scaling-stroke; }
-    .lip { stroke: rgb(0 0 0 / 0.55); stroke-width: 5px; }
+    .bezel path.gap, .bezel path.rim { fill: none; vector-effect: non-scaling-stroke; }
+    .gap { stroke: rgb(0 0 0 / 0.55); stroke-width: 5px; }
     .rim { stroke: color-mix(in oklab, var(--light) 55%, #0a0909); stroke-width: 1.5px; transition: stroke 500ms; }
     .guns { position: absolute; width: 0; height: 0; }
     .picture { height: 100%; overflow: hidden; }
@@ -219,6 +221,17 @@ import {LedClock} from '../led-clock/led-clock';
     .fader::-webkit-slider-thumb { appearance: none; width: 14px; height: 26px; margin-top: -11px; border: 0; border-radius: 2px; background: linear-gradient(90deg, #cfc7b7 0 44%, #4b463e 44% 56%, #cfc7b7 56%); }
     .fader::-moz-range-thumb { width: 14px; height: 26px; border: 0; border-radius: 2px; background: linear-gradient(90deg, #cfc7b7 0 44%, #4b463e 44% 56%, #cfc7b7 56%); }
 
+    /* Rendered in 3D: the page keeps only what is read and pressed. */
+    .lip { display: none; position: absolute; inset: 0; z-index: 21; width: 100%; height: 100%; pointer-events: none; }
+    :host-context(.staged) .lip { display: block; }
+    :host-context(.staged) .bezel { display: none; }
+    /* Keeps the straight edge of the picture safely under the surround. */
+    :host-context(.staged) :is(.picture, app-crt-glass) { clip-path: inset(2px); }
+    :host-context(.staged) .tube { background: none; }
+    :host-context(.staged) :is(.cabinet, .well, .dial, .dial span, .louvres) { background: none; box-shadow: none; }
+    :host-context(.staged) .control p, :host-context(.staged) .control label { color: var(--plate-text); }
+    :host-context(.staged) .well::after, :host-context(.staged) .dial span::after { display: none; }
+
     @media (max-height: 780px) {
       .louvres { visibility: hidden; }
       .panel { gap: 8px; padding-top: 18px; }
@@ -238,6 +251,7 @@ export class CrtChassis {
   readonly wind = inject(TapeWind);
   readonly fault = inject(SetFault);
   readonly remote = inject(RemoteLink);
+  private readonly stage = inject(Stage);
   private readonly screen = viewChild<ElementRef<HTMLElement>>('screen');
   private readonly lamp = viewChild<ElementRef<HTMLElement>>('lamp');
   private readonly cabinet = viewChild.required<ElementRef<HTMLElement>>('cabinet');
@@ -257,7 +271,7 @@ export class CrtChassis {
     {id: 'guns-broadcast', shift: 1.4},
   ];
   /** The colour shift. A shader cannot reach live HTML, so the browser's own filter splits the channels. A game gets the frames instead. */
-  readonly convergence = computed(() => (this.state.displayMode() === 'crisp' || this.state.gameOn() ? null : `url(#guns-${this.state.displayMode()})`));
+  readonly convergence = computed(() => (this.state.displayMode() === 'crisp' || this.state.gameOn() || this.stage.slow() ? null : `url(#guns-${this.state.displayMode()})`));
   readonly pictureLabel = computed(() => this.state.copy.tv.pictureModes[this.state.displayMode()]);
 
   constructor() {

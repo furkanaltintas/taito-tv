@@ -41,6 +41,10 @@
 .room[data-light='off'] { --light: var(--wall); --spill: 0%; }
 .room.lamp-on { --wall: #55544a; --plate-muted: #d6d0c0; --plate-faint: #a09b8b; }
 
+/* The rendered room takes over from the drawn one. */
+.staged { background: var(--wall); }
+.staged::before, .staged::after, .staged .glow { display: none; }
+
 header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 14px 32px 34px; }
 .brand { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; }
 

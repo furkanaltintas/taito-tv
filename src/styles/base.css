@@ -35,6 +35,9 @@ button:not(:disabled) { cursor: pointer; }
 .key[aria-pressed="true"] { background: #2b2e2b; }
 .key[aria-disabled="true"] { color: var(--plate-faint); pointer-events: none; }
 
+/* On the rendered set the key itself is geometry and only its lettering stays. */
+.staged .stand .key { background: none; box-shadow: none; }
+
 /* Primary action inside a channel: solid in the text colour, so it works on any ground. */
 .action {
   display: inline-flex;
