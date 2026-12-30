@@ -1,4 +1,5 @@
-import {ChangeDetectionStrategy, Component, computed, inject} from '@angular/core';
+import {isPlatformBrowser} from '@angular/common';
+import {ChangeDetectionStrategy, Component, OnDestroy, PLATFORM_ID, computed, effect, inject, signal} from '@angular/core';
 import {RouterLink} from '@angular/router';
 import {PROJECTS} from '../../data/projects';
 import {CrtState} from '../../services/crt-state';
@@ -40,6 +41,11 @@ import {TapeSpine} from '../tape-spine/tape-spine';
         </div>
       </div>
 
+      <!-- Tape counter: runs while a tape plays, holds when motion is paused. -->
+      <p class="counter" [class.lit]="tape() && state.poweredOn()" aria-hidden="true">
+        <app-icon [name]="spinning() ? 'play' : 'pause'" />{{ counter() }}
+      </p>
+
       <div class="switches">
         <button type="button" class="key" (click)="state.toggleMute()" [attr.aria-pressed]="!state.muted()" [attr.aria-label]="soundLabel()" [title]="soundLabel()">
           <app-icon [name]="state.muted() ? 'soundOff' : 'sound'" />
@@ -79,10 +85,14 @@ import {TapeSpine} from '../tape-spine/tape-spine';
     .flap { position: absolute; inset: 0; z-index: 2; border-radius: inherit; background: linear-gradient(rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.02) 9%, transparent 60%, rgb(255 255 255 / 0.03)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06); transform-origin: 50% 0; transition: transform 220ms var(--ease-out); pointer-events: none; }
     .open .flap { transform: rotateX(82deg); }
 
+    .counter { display: flex; align-items: center; gap: 10px; height: 48px; margin-left: auto; padding: 0 16px; border-radius: 4px; background: #060606; box-shadow: inset 0 2px 5px #000, 0 1px 0 rgb(255 255 255 / 0.1); font-family: var(--font-display); font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; color: #35332a; }
+    .counter.lit { color: #f3dc8f; }
+    .counter app-icon { font-size: 0.875rem; }
     .load { white-space: nowrap; padding: 0 14px; font-size: 0.875rem; font-weight: 600; }
     .small-only { display: none; }
 
     @media (max-width: 1023px) {
+      .counter { display: none; }
       .transport, .switches { padding-top: 0; }
       .deck { height: 68px; padding: 8px 10px 0; gap: 10px; }
       .key { min-width: 42px; }
@@ -104,7 +114,7 @@ import {TapeSpine} from '../tape-spine/tape-spine';
     @media (max-width: 480px) { .help { display: none !important; } }
   `,
 })
-export class StudioDeck {
+export class StudioDeck implements OnDestroy {
   readonly state = inject(CrtState);
   readonly first = PROJECTS[0];
 
@@ -119,6 +129,29 @@ export class StudioDeck {
   readonly soundLabel = computed(() => this.state.t().deck[this.state.muted() ? 'soundOn' : 'soundOff']);
   readonly motionLabel = computed(() => this.state.t().deck[this.state.ambientLoop() ? 'motionOff' : 'motionOn']);
   readonly lampLabel = computed(() => this.state.t().deck[this.lampOn() ? 'lampOff' : 'lampOn']);
+
+  private readonly seconds = signal(0);
+  readonly counter = computed(() => {
+    const total = this.seconds();
+    return [total / 3600, (total / 60) % 60, total % 60].map((part) => String(Math.floor(part)).padStart(2, '0')).join(':');
+  });
+  private timer: ReturnType<typeof setInterval> | undefined;
+
+  constructor() {
+    const isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+    effect(() => {
+      this.state.tapeId();
+      this.seconds.set(0);
+    });
+    effect(() => {
+      clearInterval(this.timer);
+      if (isBrowser && this.spinning()) this.timer = setInterval(() => this.seconds.update((s) => s + 1), 1000);
+    });
+  }
+
+  ngOnDestroy(): void {
+    clearInterval(this.timer);
+  }
 
   neighbour(step: 1 | -1) {
     const index = PROJECTS.findIndex((project) => project.id === this.state.projectId());
