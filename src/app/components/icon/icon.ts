@@ -15,6 +15,7 @@ const PATHS = {
   play: 'M8 5.5l10 6.5-10 6.5z',
   power: 'M12 4v8M7.5 7a7 7 0 1 0 9 0',
   prev: 'M18 6l-8 6 8 6zM7 6v12',
+  remote: 'M8 3h8v18H8zM12 6.500v1.500M10.500 12h3M10.500 15.500h3',
   reset: 'M5 5v5h5M5.6 10A7 7 0 1 1 5 13',
   rewind: 'M20 6l-8 6 8 6zM12 6l-8 6 8 6z',
   sound: 'M4 10v4h3.5L12 18V6L7.500 10zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11',

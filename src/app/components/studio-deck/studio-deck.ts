@@ -3,6 +3,7 @@ import {ChangeDetectionStrategy, Component, OnDestroy, PLATFORM_ID, computed, ef
 import {RouterLink} from '@angular/router';
 import {TAPES} from '../../data/projects';
 import {CrtState} from '../../services/crt-state';
+import {RemoteLink} from '../../services/remote-link';
 import {TapeWind} from '../../services/tape-wind';
 import {Icon} from '../icon/icon';
 import {TapeSpine} from '../tape-spine/tape-spine';
@@ -64,6 +65,9 @@ import {WindKey} from './wind-key';
         </button>
         <button type="button" class="key" (click)="state.toggleLighting()" [attr.aria-pressed]="lampOn()" [attr.aria-label]="lampLabel()" [title]="lampLabel()">
           <app-icon name="lamp" />
+        </button>
+        <button type="button" class="key help" (click)="remote.togglePanel()" [class.down]="remote.phones() > 0" [attr.aria-expanded]="remote.panelOpen()" [attr.aria-label]="state.t().remote.open" [title]="state.t().remote.open">
+          <app-icon name="remote" />
         </button>
         <button type="button" class="key help" (click)="state.toggleHelp()" [attr.aria-label]="state.t().deck.help" [title]="state.t().deck.help">
           <app-icon name="help" />
@@ -130,6 +134,7 @@ import {WindKey} from './wind-key';
 export class StudioDeck implements OnDestroy {
   readonly state = inject(CrtState);
   readonly wind = inject(TapeWind);
+  readonly remote = inject(RemoteLink);
   readonly first = TAPES[0];
 
   readonly tape = computed(() => TAPES.find((project) => project.id === this.state.tapeId()) ?? null);

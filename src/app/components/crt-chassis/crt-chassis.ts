@@ -1,18 +1,20 @@
 import {ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, untracked, viewChild} from '@angular/core';
 import {CrtState} from '../../services/crt-state';
 import {Reception} from '../../services/reception';
+import {RemoteLink} from '../../services/remote-link';
 import {SetFault} from '../../services/set-fault';
 import {TapeWind} from '../../services/tape-wind';
 import {Antenna} from '../antenna/antenna';
 import {ChannelNight} from '../channel-night/channel-night';
 import {CrtHelp} from '../crt-help/crt-help';
 import {CrtOverlay} from '../crt-overlay/crt-overlay';
+import {CrtRemote} from '../crt-remote/crt-remote';
 import {CrtTestCard} from '../crt-test-card/crt-test-card';
 import {LedClock} from '../led-clock/led-clock';
 
 @Component({
   selector: 'app-crt-chassis',
-  imports: [Antenna, ChannelNight, CrtHelp, CrtOverlay, CrtTestCard, LedClock],
+  imports: [Antenna, ChannelNight, CrtHelp, CrtOverlay, CrtRemote, CrtTestCard, LedClock],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <svg width="0" height="0" class="absolute" aria-hidden="true">
@@ -41,7 +43,7 @@ import {LedClock} from '../led-clock/led-clock';
                   tabindex="-1"
                   class="screen"
                   [class.channel-lock]="state.switching()"
-                  [inert]="state.helpOpen()"
+                  [inert]="state.helpOpen() || remote.panelOpen()"
                 >
                   @if (state.testCardActive()) {
                     <app-crt-test-card />
@@ -53,6 +55,9 @@ import {LedClock} from '../led-clock/led-clock';
                 </main>
                 @if (state.helpOpen()) {
                   <app-crt-help />
+                }
+                @if (remote.panelOpen()) {
+                  <app-crt-remote />
                 }
                 <app-crt-overlay [mode]="state.displayMode()" [switching]="state.switching()" />
               </div>
@@ -200,6 +205,7 @@ export class CrtChassis {
   readonly reception = inject(Reception);
   readonly wind = inject(TapeWind);
   readonly fault = inject(SetFault);
+  readonly remote = inject(RemoteLink);
   private readonly screen = viewChild<ElementRef<HTMLElement>>('screen');
   private readonly cabinet = viewChild.required<ElementRef<HTMLElement>>('cabinet');
   private wheelReady = true;
@@ -224,6 +230,7 @@ export class CrtChassis {
     effect(() => {
       this.state.activeChannelId();
       this.state.tapeId();
+      untracked(() => this.remote.panelOpen.set(false));
       const el = this.screen()?.nativeElement;
       if (!el?.isConnected || !el.scrollTo) return;
       el.scrollTo(0, 0);

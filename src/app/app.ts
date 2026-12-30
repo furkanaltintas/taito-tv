@@ -5,6 +5,7 @@ import {filter} from 'rxjs';
 import {CHANNELS} from './data/channels';
 import {CrtState} from './services/crt-state';
 import {Reception} from './services/reception';
+import {RemoteLink} from './services/remote-link';
 import {SetFault} from './services/set-fault';
 import {ChannelAbout} from './components/channel-about/channel-about';
 import {ChannelContact} from './components/channel-contact/channel-contact';
@@ -50,6 +51,7 @@ export class App {
   readonly state = inject(CrtState);
   private readonly reception = inject(Reception);
   private readonly fault = inject(SetFault);
+  private readonly remote = inject(RemoteLink);
 
   /** Colour of the picture, which the bezel and the room pick up. */
   readonly ground = computed(() => (this.state.lost() || this.reception.hiddenStation() ? 'ink' : this.state.activeChannel().ground));
@@ -103,7 +105,9 @@ export class App {
     }
 
     if (event.key === 'Escape') {
-      if (this.state.helpOpen()) {
+      if (this.remote.panelOpen()) {
+        this.remote.togglePanel();
+      } else if (this.state.helpOpen()) {
         this.state.toggleHelp();
       } else if (this.state.testCardActive()) {
         this.state.toggleTestCard();
