@@ -1,52 +1,33 @@
-import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
-import {MatIconModule} from '@angular/material/icon';
+import {AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, inject, viewChild} from '@angular/core';
 import {CrtState} from '../../services/crt-state';
 
 @Component({
   selector: 'app-crt-help',
-  imports: [MatIconModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="teletext-help-title"
-      class="absolute inset-0 z-35 flex items-center justify-center bg-[#06090e]/92 p-5 backdrop-blur-[2px]"
-    >
-      <div class="w-full max-w-lg rounded-xl border border-white/15 bg-[#0e141c] p-5 shadow-2xl">
-        <div class="flex items-center justify-between border-b border-white/10 pb-3">
-          <div class="flex items-center gap-2">
-            <span class="font-mono text-xs text-[#ffd166]">P.100</span>
-            <h2 id="teletext-help-title" class="font-display text-lg font-bold text-white">
-              {{ state.copy().help.title }}
-            </h2>
-          </div>
-          <button
-            type="button"
-            (click)="state.toggleHelp()"
-            class="inline-flex min-h-8 items-center gap-1 rounded border border-white/15 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-slate-200 hover:bg-white/10"
-          >
-            <mat-icon class="text-[14px]">close</mat-icon>
-            <span>{{ state.copy().help.close }}</span>
-          </button>
-        </div>
-
-        <dl class="mt-4 divide-y divide-white/[0.06]">
-          @for (item of state.copy().help.items; track item.key) {
-            <div class="grid grid-cols-12 items-center gap-3 py-2 text-xs">
-              <dt class="col-span-4 font-mono font-semibold text-[#ffd166] sm:col-span-3">
-                {{ item.key }}
-              </dt>
-              <dd class="col-span-8 text-slate-200 sm:col-span-9">
-                {{ item.desc }}
-              </dd>
-            </div>
-          }
-        </dl>
-      </div>
+    <div role="dialog" aria-labelledby="help-title" class="sheet" data-ground="bone">
+      <h2 id="help-title" class="display">{{ state.t().help.title }}</h2>
+      <dl>
+        @for (item of state.t().help.items; track item[0]) {
+          <div><dt>{{ item[0] }}</dt><dd>{{ item[1] }}</dd></div>
+        }
+      </dl>
+      <button #close type="button" class="action" (click)="state.toggleHelp()">{{ state.t().help.close }}</button>
     </div>
   `,
+  styles: `
+    .sheet { position: absolute; inset: 0; z-index: 10; overflow-y: auto; padding: clamp(1.75rem, 5cqw, 3.75rem); background: var(--screen); color: var(--on-screen); --focus: var(--on-screen); }
+    h2 { font-size: clamp(1.75rem, 5cqw, 3rem); }
+    dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); column-gap: 3rem; margin: 1.5rem 0 2rem; }
+    dl div { display: grid; grid-template-columns: 5rem 1fr; padding: 0.7rem 0; border-top: 2px solid currentColor; }
+    dt { font-weight: 800; }
+  `,
 })
-export class CrtHelp {
+export class CrtHelp implements AfterViewInit {
   readonly state = inject(CrtState);
+  private readonly close = viewChild.required<ElementRef<HTMLButtonElement>>('close');
+
+  ngAfterViewInit(): void {
+    this.close().nativeElement.focus({preventScroll: true});
+  }
 }

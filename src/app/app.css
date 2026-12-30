@@ -1,0 +1,50 @@
+.skip { position: absolute; top: 8px; left: 8px; z-index: 50; padding: 8px 14px; background: var(--bone); color: var(--ink); translate: 0 -200%; }
+.skip:focus { translate: 0 0; }
+
+/* The picture lights the room: wall, desk and bezel all take its colour. */
+.room {
+  --light: var(--ember);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+  min-height: 540px;
+  overflow: hidden;
+  background:
+    linear-gradient(transparent calc(100% - 58px), #0a0c0b calc(100% - 58px)),
+    radial-gradient(ellipse 72% 78% at 50% 52%, color-mix(in oklab, var(--light) var(--spill, 46%), var(--wall)) 30%, var(--wall) 100%);
+}
+.room[data-light='bone'] { --light: var(--bone); --spill: 34%; }
+.room[data-light='ink'] { --light: #7d6f60; --spill: 22%; }
+.room[data-light='off'] { --light: var(--wall); --spill: 0%; }
+.room.lamp-on { --wall: #55544a; --plate-muted: #d6d0c0; --plate-faint: #a09b8b; }
+
+header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 14px 32px 34px; }
+.brand { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; }
+.lang { justify-self: end; min-height: 44px; padding: 0 4px; font-size: 0.875rem; font-weight: 500; color: var(--plate-text); }
+.lang:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.stand { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; width: min(100% - 64px, 1240px, 168dvh); min-height: 0; margin: 0 auto; padding-bottom: 14px; }
+.deck { margin: 4px 28px 0; }
+
+.poster { position: absolute; top: 88px; right: -70px; z-index: -1; display: none; width: 210px; height: auto; border: 8px solid #0c0d0c; filter: brightness(0.62); transition: transform 300ms ease-out; }
+.speaker { position: absolute; bottom: 14px; display: none; }
+.speaker.left { right: calc(100% + 22px); }
+.speaker.right { left: calc(100% + 22px); }
+@media (min-width: 1500px) { .poster { display: block; } }
+@media (min-width: 1620px) { .speaker { display: block; } }
+
+/* Handheld: the picture takes the phone, the scale moves under the thumb. */
+@media (max-width: 1023px) {
+  .room { min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto; background: color-mix(in oklab, var(--light) 16%, var(--wall)); }
+  header { display: contents; }
+  .brand { order: 0; grid-area: 1 / 1; margin-left: 16px; }
+  .lang { grid-area: 1 / 1; margin-right: 16px; }
+  .stand { grid-area: 2 / 1; width: calc(100% - 12px); padding-bottom: 8px; }
+  .tuner { grid-area: 3 / 1; padding: 0 6px max(6px, env(safe-area-inset-bottom)); }
+  .deck { margin: 2px 10px 0; }
+}
+@media (max-height: 520px) and (max-width: 1023px) {
+  .deck { display: none; }
+}

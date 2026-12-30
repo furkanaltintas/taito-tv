@@ -23,9 +23,9 @@ export class CrtState {
   private degaussTimer: ReturnType<typeof setTimeout> | null = null;
   private beamTimer: ReturnType<typeof setTimeout> | null = null;
   private osdTimer: ReturnType<typeof setTimeout> | null = null;
-  private bootTimer: ReturnType<typeof setTimeout> | null = null;
   private pulseTimer: ReturnType<typeof setTimeout> | null = null;
   private path = '/';
+  hasNavigated = false;
 
   readonly activeChannelId = signal<ChannelId>('home');
   readonly switching = signal(false);
@@ -35,7 +35,7 @@ export class CrtState {
   readonly poweredOn = signal(true);
   readonly powerTransition = signal<'idle' | 'off' | 'on'>('idle');
   readonly displayMode = signal<DisplayMode>('classic');
-  readonly brightness = signal(94);
+  readonly brightness = signal(100);
   readonly muted = signal(true);
   readonly ambientLoop = signal(true);
   readonly degaussing = signal(false);
@@ -48,7 +48,6 @@ export class CrtState {
   // New immersive studio features
   readonly lang = this.language.current.asReadonly();
   readonly lightingMode = signal<LightingMode>('night');
-  readonly booting = signal(false);
   readonly testCardActive = signal(false);
   readonly helpOpen = signal(false);
   readonly audioEnergy = signal(0);
@@ -83,29 +82,6 @@ export class CrtState {
     }
   }
 
-  startBootSequence(): void {
-    if (!isPlatformBrowser(this.platformId) || this.reducedMotion()) {
-      return;
-    }
-    this.booting.set(true);
-    if (this.bootTimer) clearTimeout(this.bootTimer);
-    this.bootTimer = setTimeout(() => {
-      this.finishBoot();
-    }, 1150);
-  }
-
-  finishBoot(): void {
-    if (!this.booting()) return;
-    if (this.bootTimer) {
-      clearTimeout(this.bootTimer);
-      this.bootTimer = null;
-    }
-    this.booting.set(false);
-    if (this.poweredOn()) {
-      this.showOsd(`CH ${this.activeChannel().number}`, this.copy().nav[this.activeChannelId()], 1400);
-    }
-  }
-
   pulseAudio(energy = 1, durationMs = 240): void {
     this.audioEnergy.set(Math.max(0, Math.min(1, energy)));
     if (this.pulseTimer) clearTimeout(this.pulseTimer);
@@ -120,7 +96,6 @@ export class CrtState {
     this.updateMeta();
     this.sfx.playDialClick(this.muted());
     this.pulseAudio(0.45, 160);
-    this.showOsd(UI_COPY[next].osd.lang, next.toUpperCase(), 1100);
     this.announcement.set(next === 'tr' ? 'Dil Türkçe olarak değiştirildi' : 'Language set to English');
   }
 
@@ -128,8 +103,8 @@ export class CrtState {
     const next: LightingMode = this.lightingMode() === 'night' ? 'studio' : 'night';
     this.lightingMode.set(next);
     this.sfx.playDialClick(this.muted());
-    const t = this.copy().osd;
-    this.showOsd(t.lamp, next === 'studio' ? t.studio : t.night, 1200);
+    const {osd} = this.t();
+    this.showOsd(osd.light, next === 'studio' ? osd.on : osd.off, 1200);
   }
 
   toggleTestCard(): void {
@@ -142,10 +117,11 @@ export class CrtState {
     this.sfx.playChannelStatic(this.muted());
     this.pulseAudio(0.55, 220);
     if (next) {
-      this.showOsd('CH 00', this.copy().osd.testCard, 1500);
+      this.showOsd('CH 0', this.t().tv.testCard, 1500);
     } else {
-      this.showOsd(`CH ${this.activeChannel().number}`, this.copy().nav[this.activeChannelId()], 1200);
+      this.showStation();
     }
+    this.burstStatic();
   }
 
   toggleHelp(): void {
@@ -188,6 +164,7 @@ export class CrtState {
     this.updateMeta();
 
     if (isFirst) return;
+    this.hasNavigated = true;
     if (!this.poweredOn()) this.togglePower();
     this.helpOpen.set(false);
     this.testCardActive.set(false);
@@ -212,7 +189,7 @@ export class CrtState {
     if (this.lost()) {
       this.showOsd('CH --', this.t().osd.lost);
     } else {
-      this.showOsd(`CH ${this.activeChannel().number}`, this.t().nav[this.activeChannelId()]);
+      this.showOsd(`CH ${Number(this.activeChannel().number)}`, this.t().nav[this.activeChannelId()]);
     }
   }
 
@@ -256,14 +233,15 @@ export class CrtState {
     this.displayMode.set(next.id);
     this.sfx.playDialClick(this.muted());
     this.pulseAudio(0.35, 140);
-    this.announcement.set(`Display mode set to ${next.label}`);
-    this.showOsd(this.copy().osd.tube, next.label);
+    const label = this.t().tv.pictureModes[next.id];
+    this.announcement.set(`${this.t().osd.picture}: ${label}`);
+    this.showOsd(this.t().osd.picture, label);
   }
 
   setBrightness(value: number): void {
     const clamped = Math.min(115, Math.max(60, Math.round(value)));
     this.brightness.set(clamped);
-    this.showOsd(this.copy().osd.lum, `${clamped}%`, 950);
+    this.showOsd(this.t().osd.brightness, `${clamped}%`, 950);
   }
 
   togglePower(): void {
@@ -278,9 +256,9 @@ export class CrtState {
     if (this.reducedMotion()) {
       this.poweredOn.set(nextOn);
       this.powerTransition.set('idle');
-      this.announcement.set(nextOn ? 'Monitor powered on' : 'Monitor powered off');
+      this.announcement.set(`${this.t().tv.power}: ${nextOn ? this.t().osd.on : this.t().osd.off}`);
       if (nextOn) {
-        this.showOsd(`CH ${this.activeChannel().number}`, this.copy().nav[this.activeChannelId()]);
+        this.showStation();
       }
       return;
     }
@@ -289,7 +267,7 @@ export class CrtState {
       this.powerTransition.set('off');
       this.osdVisible.set(false);
       this.helpOpen.set(false);
-      this.announcement.set('Monitor powered off');
+      this.announcement.set(`${this.t().tv.power}: ${this.t().osd.off}`);
       this.beamTimer = setTimeout(() => {
         this.poweredOn.set(false);
         this.powerTransition.set('idle');
@@ -297,8 +275,8 @@ export class CrtState {
     } else {
       this.poweredOn.set(true);
       this.powerTransition.set('on');
-      this.announcement.set('Monitor powered on');
-      this.showOsd(`CH ${this.activeChannel().number}`, this.copy().nav[this.activeChannelId()], 1800);
+      this.announcement.set(`${this.t().tv.power}: ${this.t().osd.on}`);
+      this.showStation();
       this.beamTimer = setTimeout(() => {
         this.powerTransition.set('idle');
       }, 480);
@@ -312,8 +290,7 @@ export class CrtState {
     this.sfx.playDegauss(this.muted());
     this.pulseAudio(0.95, 420);
     this.degaussing.set(true);
-    this.announcement.set('Screen degaussed');
-    this.showOsd(this.copy().osd.degauss, this.copy().osd.complete, 1300);
+    this.announcement.set(this.t().osd.degauss);
     if (this.degaussTimer) {
       clearTimeout(this.degaussTimer);
     }
@@ -329,12 +306,15 @@ export class CrtState {
       this.sfx.playDialClick(false);
       this.pulseAudio(0.5, 180);
     }
-    this.announcement.set(nextMuted ? 'Audio cues muted' : 'Audio cues enabled');
-    this.showOsd(this.copy().osd.audio, nextMuted ? this.copy().osd.muted : this.copy().osd.active, 1100);
+    const {osd} = this.t();
+    this.announcement.set(`${osd.sound}: ${nextMuted ? osd.off : osd.on}`);
+    this.showOsd(osd.sound, nextMuted ? osd.off : osd.on, 1100);
   }
 
   toggleAmbientLoop(): void {
     this.ambientLoop.update((v) => !v);
+    const {osd} = this.t();
+    this.showOsd(osd.motion, this.ambientLoop() ? osd.on : osd.off, 1100);
     this.sfx.playDialClick(this.muted());
     this.pulseAudio(0.35, 140);
   }

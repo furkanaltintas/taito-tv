@@ -11,6 +11,8 @@ export interface ChannelMeta {
   glow: string;
   subtitle: string;
   dialAngle: number;
+  /** Which of the three screen colours the channel broadcasts in. */
+  ground: 'ember' | 'bone' | 'ink';
 }
 
 export type WorkCategory = 'All' | 'Web' | 'Motion' | 'Systems';
@@ -58,6 +60,7 @@ export const CHANNELS: ChannelMeta[] = [
     glow: 'rgba(255, 107, 43, 0.24)',
     subtitle: 'Broadcast Index',
     dialAngle: -56,
+    ground: 'ember',
   },
   {
     id: 'work',
@@ -68,6 +71,7 @@ export const CHANNELS: ChannelMeta[] = [
     glow: 'rgba(245, 183, 49, 0.22)',
     subtitle: 'Selected Works',
     dialAngle: -28,
+    ground: 'ink',
   },
   {
     id: 'about',
@@ -78,6 +82,7 @@ export const CHANNELS: ChannelMeta[] = [
     glow: 'rgba(63, 208, 157, 0.20)',
     subtitle: 'Studio Profile',
     dialAngle: 0,
+    ground: 'bone',
   },
   {
     id: 'lab',
@@ -88,6 +93,7 @@ export const CHANNELS: ChannelMeta[] = [
     glow: 'rgba(56, 189, 248, 0.22)',
     subtitle: 'Signal Experiments',
     dialAngle: 28,
+    ground: 'ink',
   },
   {
     id: 'contact',
@@ -98,6 +104,7 @@ export const CHANNELS: ChannelMeta[] = [
     glow: 'rgba(255, 90, 54, 0.24)',
     subtitle: 'Studio Inquiries',
     dialAngle: 56,
+    ground: 'ember',
   },
 ];
 

@@ -17,62 +17,28 @@ import {CrtState} from '../../services/crt-state';
 @Component({
   selector: 'app-crt-overlay',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {'aria-hidden': 'true'},
   template: `
-    <!-- Scanline & phosphor aperture mask -->
-    <div
-      aria-hidden="true"
-      class="pointer-events-none absolute inset-0 z-20 transition-opacity duration-200"
-      [class]="modeClass()"
-    ></div>
+    <div class="layer scan" [class]="'scan-' + mode()"></div>
+    <div class="layer shine" [style.transform]="sheenTransform()"></div>
+    <p class="osd" [class.visible]="state.osdVisible()">
+      <b>{{ state.osdText() }}</b><span>{{ state.osdSubtext() }}</span>
+    </p>
+    <canvas #staticCanvas class="layer noise" [class.visible]="switching()"></canvas>
+  `,
+  styles: `
+    :host, .layer { position: absolute; inset: 0; pointer-events: none; }
+    :host { z-index: 20; overflow: hidden; }
 
-    <!-- Curved optical glass reflection & bezel vignette -->
-    <div
-      aria-hidden="true"
-      class="crt-glass-reflection pointer-events-none absolute inset-0 z-30"
-    ></div>
+    /* The lamp across the room, reflected in the top of the glass. */
+    .shine { inset: -8% -4%; background: linear-gradient(168deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.04) 19%, transparent 19.4%); transition: transform 300ms ease-out; }
 
-    <!-- Dynamic pointer-reactive glass specular sheen -->
-    <div
-      aria-hidden="true"
-      class="pointer-events-none absolute -inset-12 z-30 opacity-60 transition-transform duration-300 ease-out"
-      [style.transform]="sheenTransform()"
-      style="background: radial-gradient(ellipse 38% 26% at 30% 24%, rgba(255,255,255,0.085) 0%, rgba(255,255,255,0.02) 48%, transparent 74%);"
-    ></div>
+    .osd { position: absolute; top: clamp(1.5rem, 5cqw, 3.5rem); right: clamp(1.5rem, 5cqw, 3.75rem); display: grid; justify-items: end; padding: 0.5rem 0.75rem; background: var(--screen); color: var(--on-screen); opacity: 0; transition: opacity 180ms; }
+    .osd b { font-family: var(--font-display); font-weight: 850; font-stretch: 130%; font-size: clamp(1.5rem, 4cqw, 2.5rem); line-height: 1; }
+    .osd span { font-weight: 700; }
 
-    <!-- Classic transient CRT On-Screen Display (OSD) -->
-    <div
-      aria-hidden="true"
-      class="pointer-events-none absolute top-4 right-5 z-35 select-none text-right font-mono transition-all duration-200"
-      [class.opacity-100]="state.osdVisible()"
-      [class.translate-y-0]="state.osdVisible()"
-      [class.opacity-0]="!state.osdVisible()"
-      [class.-translate-y-1]="!state.osdVisible()"
-    >
-      <p
-        class="text-lg font-semibold leading-none tracking-[0.14em]"
-        [style.color]="state.activeChannel().accent"
-        style="text-shadow: 0 0 10px rgba(0,0,0,0.95), 0 1px 0 rgba(0,0,0,0.95);"
-      >
-        {{ state.osdText() }}
-      </p>
-      @if (state.osdSubtext()) {
-        <p
-          class="mt-1 text-[10px] tracking-[0.2em] text-slate-200 uppercase"
-          style="text-shadow: 0 1px 4px rgba(0,0,0,0.95);"
-        >
-          {{ state.osdSubtext() }}
-        </p>
-      }
-    </div>
-
-    <!-- Analog static noise burst on channel switch -->
-    <canvas
-      #staticCanvas
-      aria-hidden="true"
-      class="pointer-events-none absolute inset-0 z-40 h-full w-full transition-opacity duration-150"
-      [class.opacity-0]="!switching()"
-      [class.opacity-85]="switching()"
-    ></canvas>
+    .noise { width: 100%; height: 100%; image-rendering: pixelated; opacity: 0; transition: opacity 120ms; }
+    .visible { opacity: 1; }
   `,
 })
 export class CrtOverlay implements OnDestroy {
@@ -88,22 +54,11 @@ export class CrtOverlay implements OnDestroy {
       return 'translate3d(0, 0, 0)';
     }
     const x = (this.state.pointerX() * -18).toFixed(1);
-    const y = (this.state.pointerY() * -12).toFixed(1);
+    const y = (this.state.pointerY() * -8).toFixed(1);
     return `translate3d(${x}px, ${y}px, 0)`;
   });
 
   private rafId: number | null = null;
-
-  modeClass(): string {
-    switch (this.mode()) {
-      case 'crisp':
-        return 'crt-scanlines-crisp opacity-70';
-      case 'broadcast':
-        return 'crt-scanlines-broadcast opacity-95';
-      default:
-        return 'crt-scanlines-classic opacity-80';
-    }
-  }
 
   constructor() {
     effect(() => {
