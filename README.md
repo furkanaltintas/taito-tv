@@ -1,4 +1,4 @@
-# Taito
+# Taito TV
 
 A portfolio website that lives inside a working television. You tune between channels, load projects as tapes, turn the antenna, wind the tape, and knock on the set when the picture slips. The last tape is a game. A remote lies on the desk, and your phone can be one too.
 
