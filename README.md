@@ -65,7 +65,9 @@ Aşağıdaki sahneler tanıtım videosundan. Birine tıklayınca videonun tamam�
 | Tüp | Bombeli kenar, tarama çizgileri, fosfor şeritleri, köşe kararması, hafif RGB kayması |
 | Işık | Ekranın küçük bir kopyası ışık haritası olur, `RectAreaLight` ile duvara ve sehpaya düşer, parlak sahneler hafif bloom ile taşar |
 
-3B sahne yalnızca bir şey değişince çizilir. Telefonda, ekran kartı olmayan ya da yavaş kalan bilgisayarda çizim sade haline döner, cam ve tüp efektleri kalır.
+3B sahne yalnızca bir şey değişince çizilir. WebGL'i kapalı, ekran kartı olmayan ya da yavaş kalan bilgisayarda aynı televizyonun katman katman çekilmiş fotoğrafları kullanılır: karanlıkta, ekranın ışığında ve lambayla. Site bunları pencereye göre yerleştirir ve ekrandaki görüntünün rengiyle aydınlatır. Telefonda kasa sade çizilir.
+
+Fotoğraflar `node tools/print-set.mjs` ile yeniden çekilir. 3B modeli değiştirirsen bunu da çalıştır.
 
 ## Klavye
 
