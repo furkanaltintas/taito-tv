@@ -14,7 +14,7 @@ import {CrtState} from '../../services/crt-state';
       <div
         class="pointer-events-none absolute top-3 bottom-3 w-[3px] opacity-60 blur-[1px] transition-colors duration-700"
         [class]="side() === 'left' ? '-right-[1px] rounded-r-full' : '-left-[1px] rounded-l-full'"
-        [style.backgroundColor]="state.poweredOn() ? state.activeChannel().accent : 'transparent'"
+        [style.backgroundColor]="state.poweredOn() ? 'var(--light)' : 'transparent'"
       ></div>
 
       <!-- Recessed matte-charcoal studio monitor front baffle matching TV chassis -->
@@ -32,8 +32,7 @@ import {CrtState} from '../../services/crt-state';
           <span class="font-mono text-[7px] tracking-[0.18em] text-slate-400">TAITO · M2</span>
           <span
             class="h-1.5 w-1.5 rounded-full transition-colors duration-200"
-            [style.backgroundColor]="(!state.muted() || state.audioEnergy() > 0) && state.poweredOn() ? state.activeChannel().accent : '#2a3038'"
-            [style.boxShadow]="(!state.muted() || state.audioEnergy() > 0) && state.poweredOn() ? '0 0 6px ' + state.activeChannel().accent : 'none'"
+            [style.backgroundColor]="(!state.muted() || state.audioEnergy() > 0) && state.poweredOn() ? 'var(--ember)' : '#2a3038'"
           ></span>
         </div>
 
