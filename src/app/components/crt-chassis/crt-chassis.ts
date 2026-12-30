@@ -67,6 +67,8 @@ import {LedClock} from '../led-clock/led-clock';
           }
           <svg class="bezel" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
             <path fill-rule="evenodd" d="M-.1-.1H1.1V1.1H-.1ZM.04 .024 Q.5 -.012 .96 .024 Q.984 .026 .987 .06 Q1.009 .5 .987 .94 Q.984 .974 .96 .976 Q.5 1.012 .04 .976 Q.016 .974 .013 .94 Q-.009 .5 .013 .06 Q.016 .026 .04 .024Z" />
+            <path class="lip" d="M.04 .024 Q.5 -.012 .96 .024 Q.984 .026 .987 .06 Q1.009 .5 .987 .94 Q.984 .974 .96 .976 Q.5 1.012 .04 .976 Q.016 .974 .013 .94 Q-.009 .5 .013 .06 Q.016 .026 .04 .024Z" />
+            <path class="rim" d="M.04 .024 Q.5 -.012 .96 .024 Q.984 .026 .987 .06 Q1.009 .5 .987 .94 Q.984 .974 .96 .976 Q.5 1.012 .04 .976 Q.016 .974 .013 .94 Q-.009 .5 .013 .06 Q.016 .026 .04 .024Z" />
           </svg>
         </div>
       </div>
@@ -138,7 +140,8 @@ import {LedClock} from '../led-clock/led-clock';
       border-radius: var(--radius-cabinet);
       cursor: pointer;
       background: linear-gradient(#2a2d2a, var(--plastic) 12%, var(--plastic-low));
-      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 30px 50px -10px rgb(0 0 0 / 0.7);
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 30px 50px -10px rgb(0 0 0 / 0.7), 0 0 150px 10px color-mix(in oklab, var(--light) 26%, transparent);
+      transition: box-shadow 500ms;
     }
     .clock { position: absolute; top: -26px; right: 148px; z-index: 5; rotate: 2deg; }
 
@@ -159,6 +162,10 @@ import {LedClock} from '../led-clock/led-clock';
     /* The barrel shape is laid over the picture: cutting the picture itself would cost a mask on every frame. */
     .bezel { position: absolute; inset: 0; z-index: 21; width: 100%; height: 100%; pointer-events: none; }
     .bezel path { fill: var(--rim); transition: fill 500ms; }
+    /* Where glass meets plastic: a dark gap, then an edge that takes the light. */
+    .bezel path.lip, .bezel path.rim { fill: none; vector-effect: non-scaling-stroke; }
+    .lip { stroke: rgb(0 0 0 / 0.55); stroke-width: 5px; }
+    .rim { stroke: color-mix(in oklab, var(--light) 55%, #0a0909); stroke-width: 1.5px; transition: stroke 500ms; }
     .picture { height: 100%; overflow: hidden; }
     .screen { height: 100%; overflow-y: auto; overscroll-behavior: contain; background: var(--screen); outline: none; scrollbar-width: none; }
     .screen::-webkit-scrollbar { display: none; }
