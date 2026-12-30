@@ -34,7 +34,7 @@ import {LedClock} from '../led-clock/led-clock';
               [class.tube-on]="state.powerTransition() !== 'off'"
               [class.tube-off]="state.powerTransition() === 'off'"
             >
-              <div class="h-full" [class.degauss]="state.degaussing()" [class.winding]="wind.direction()">
+              <div class="h-full" [class.degauss]="state.degaussing()" [class.winding]="wind.direction()" [class.slipping]="fault.slipping()">
                 <main
                   #screen
                   id="screen"
@@ -235,10 +235,10 @@ export class CrtChassis {
     });
   }
 
-  /** Bare plastic takes the knock; controls and the picture keep their own clicks. */
+  /** Bare plastic takes the knock. While the picture slips, a tap on the glass counts too. */
   onCabinet(event: PointerEvent): void {
     const target = event.target as HTMLElement;
-    if (event.button !== 0 || target.closest('button, input, label, app-antenna, .tube')) return;
+    if (event.button !== 0 || target.closest(this.fault.slipping() ? 'aside button, input, label, app-antenna' : 'button, input, label, app-antenna, .tube')) return;
     const box = this.cabinet().nativeElement.getBoundingClientRect();
     this.push = event.clientX < box.left + box.width / 2 ? 1 : -1;
     this.fault.knock();

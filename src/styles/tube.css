@@ -41,6 +41,17 @@
 }
 .winding { animation: winding 110ms steps(2) infinite; }
 
+/* The picture loses its hold and leans until somebody knocks on the set. */
+@keyframes slipping {
+  0%, 100% { transform: translateY(0) skewX(0.6deg); }
+  18% { transform: translate(6px, -3%) skewX(-3deg); }
+  22% { transform: translate(-10px, 5%) skewX(5deg); }
+  55% { transform: translate(3px, 1%) skewX(-1.2deg); }
+  74% { transform: translate(-5px, -5%) skewX(3.4deg); }
+  80% { transform: translate(8px, 2%) skewX(-4deg); }
+}
+.slipping { animation: slipping 1500ms ease-in-out infinite; }
+
 /* Every channel fills the tube and scales with it, not with the window. */
 .channel { min-height: 100%; background: var(--screen); color: var(--on-screen); --focus: var(--on-screen); padding: clamp(2rem, 5cqw, 3.75rem) clamp(1.5rem, 5cqw, 3.75rem); }
 .soft { color: var(--on-screen-soft); }
