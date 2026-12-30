@@ -57,9 +57,9 @@ import {LedClock} from '../led-clock/led-clock';
               </div>
             </div>
           } @else {
-            <button type="button" class="standby" (click)="state.togglePower()" [attr.aria-label]="state.t().tv.powerOn">
+            <button type="button" class="standby" (click)="state.togglePower()" [attr.aria-label]="state.copy.tv.powerOn">
               <i></i>
-              <span>{{ state.t().tv.offHint }}</span>
+              <span>{{ state.copy.tv.offHint }}</span>
             </button>
           }
           <svg class="bezel" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
@@ -68,18 +68,18 @@ import {LedClock} from '../led-clock/led-clock';
         </div>
       </div>
 
-      <aside class="panel" [attr.aria-label]="state.t().tv.controls">
+      <aside class="panel" [attr.aria-label]="state.copy.tv.controls">
         <div class="control">
           <button
             type="button"
             class="dial dial-large"
             (click)="state.stepChannel(1)"
             (wheel)="onDialWheel($event)"
-            [attr.aria-label]="state.t().tv.nextChannel"
+            [attr.aria-label]="state.copy.tv.nextChannel"
           >
             <span [style.transform]="'rotate(' + state.activeChannel().dialAngle + 'deg)'"></span>
           </button>
-          <p>{{ state.t().tv.channel }} {{ reception.hiddenStation() ? 88 : state.lost() ? '--' : +state.activeChannel().number }}</p>
+          <p>{{ state.copy.tv.channel }} {{ reception.hiddenStation() ? 88 : state.lost() ? '--' : +state.activeChannel().number }}</p>
         </div>
 
         <div class="control">
@@ -87,11 +87,11 @@ import {LedClock} from '../led-clock/led-clock';
             type="button"
             class="dial"
             (click)="state.cycleDisplayMode()"
-            [attr.aria-label]="state.t().tv.picture + ': ' + pictureLabel()"
+            [attr.aria-label]="state.copy.tv.picture + ': ' + pictureLabel()"
           >
             <span [style.transform]="'rotate(' + state.displayModeMeta().dialAngle + 'deg)'"></span>
           </button>
-          <p>{{ state.t().tv.picture }}: {{ pictureLabel() }}</p>
+          <p>{{ state.copy.tv.picture }}: {{ pictureLabel() }}</p>
         </div>
 
         <div class="control">
@@ -104,13 +104,13 @@ import {LedClock} from '../led-clock/led-clock';
             [value]="state.brightness()"
             (input)="onBrightness($event)"
           />
-          <label for="brightness">{{ state.t().tv.brightness }}</label>
+          <label for="brightness">{{ state.copy.tv.brightness }}</label>
         </div>
 
         <div class="louvres" aria-hidden="true"></div>
 
         <button type="button" class="key w-full text-[0.8125rem]" (click)="state.triggerDegauss()">
-          {{ state.t().tv.degauss }}
+          {{ state.copy.tv.degauss }}
         </button>
         <button
           type="button"
@@ -118,7 +118,7 @@ import {LedClock} from '../led-clock/led-clock';
           (click)="state.togglePower()"
           [attr.aria-pressed]="state.poweredOn()"
         >
-          <i [class.on]="state.poweredOn()"></i>{{ state.t().tv.power }}
+          <i [class.on]="state.poweredOn()"></i>{{ state.copy.tv.power }}
         </button>
       </aside>
     </div>
@@ -218,13 +218,13 @@ export class CrtChassis {
   readonly brightness = computed(() =>
     this.state.brightness() === 100 ? null : `brightness(${this.state.brightness() / 100})`,
   );
-  readonly pictureLabel = computed(() => this.state.t().tv.pictureModes[this.state.displayMode()]);
+  readonly pictureLabel = computed(() => this.state.copy.tv.pictureModes[this.state.displayMode()]);
 
   constructor() {
     effect(() => {
       if (!this.reception.hiddenStation()) return;
       untracked(() => this.state.showOsd('CH 88', '', 1800));
-      this.state.announcement.set(this.state.t().night.title);
+      this.state.announcement.set(this.state.copy.night.title);
     });
     effect(() => {
       if (this.fault.knocks()) untracked(() => this.jump());

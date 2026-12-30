@@ -3,7 +3,6 @@ import {CHANNELS} from '../../data/channels';
 import {COPY} from '../../data/copy';
 import {TAPES} from '../../data/projects';
 import {Command, RemoteState} from '../../data/remote';
-import {Language} from '../../services/language';
 import {PageMeta} from '../../services/page-meta';
 import {RemoteLink} from '../../services/remote-link';
 import {Icon} from '../icon/icon';
@@ -16,45 +15,45 @@ import {Logo} from '../logo/logo';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {'(contextmenu)': '$event.preventDefault()', '[class.here]': '!code()'},
   template: `
-    <section class="remote" [class.waiting]="status() !== 'on'" [attr.aria-label]="t().remote.name">
+    <section class="remote" [class.waiting]="status() !== 'on'" [attr.aria-label]="copy.remote.name">
       <header>
         @if (code()) {
           <app-logo />
         } @else {
-          <button type="button" class="key" (click)="link.padOpen.set(false)" [attr.aria-label]="t().remote.close"><app-icon name="close" /></button>
+          <button type="button" class="key" (click)="link.padOpen.set(false)" [attr.aria-label]="copy.remote.close"><app-icon name="close" /></button>
         }
-        <button type="button" class="key power" (click)="press('power')" [attr.aria-label]="shown()?.on === false ? t().tv.powerOn : t().tv.powerOff"><i [class.on]="shown()?.on"></i></button>
+        <button type="button" class="key power" (click)="press('power')" [attr.aria-label]="shown()?.on === false ? copy.tv.powerOn : copy.tv.powerOff"><i [class.on]="shown()?.on"></i></button>
       </header>
 
       <p class="window" role="status">
         @if (status() === 'on' && shown(); as tv) {
           @if (tv.on) {
-            <b>{{ t().tv.channel }} {{ number() }}</b><span>{{ tape() ?? t().nav[tv.channel] }}</span>
-          } @else { <b>{{ t().remote.off }}</b> }
-        } @else if (status() === 'gone') { <b>{{ t().remote.goneTitle }}</b> } @else { <b>{{ t().remote.connecting }}</b> }
+            <b>{{ copy.tv.channel }} {{ number() }}</b><span>{{ tape() ?? copy.nav[tv.channel] }}</span>
+          } @else { <b>{{ copy.remote.off }}</b> }
+        } @else if (status() === 'gone') { <b>{{ copy.remote.goneTitle }}</b> } @else { <b>{{ copy.remote.connecting }}</b> }
       </p>
 
       @if (status() === 'gone') {
-        <p class="gone">{{ t().remote.goneBody }}</p>
+        <p class="gone">{{ copy.remote.goneBody }}</p>
       } @else {
         <div class="grid three">
           @for (channel of channels; track channel.id) {
             <button type="button" class="key tall" [class.lit]="shown()?.on && shown()?.channel === channel.id" (click)="press(channel.id)">
-              <b>{{ +channel.number }}</b><span>{{ t().nav[channel.id] }}</span>
+              <b>{{ +channel.number }}</b><span>{{ copy.nav[channel.id] }}</span>
             </button>
           }
-          <button type="button" class="key tall" (click)="press('knock')"><i class="fist"></i><span>{{ t().remote.knock }}</span></button>
+          <button type="button" class="key tall" (click)="press('knock')"><i class="fist"></i><span>{{ copy.remote.knock }}</span></button>
         </div>
         <div class="grid four">
-          <button type="button" class="key" (click)="press('prev')" [attr.aria-label]="t().deck.prev"><app-icon name="prev" /></button>
-          <button type="button" class="key" (pointerdown)="hold('rewind')" (pointerup)="release()" (pointercancel)="release()" (pointerleave)="release()" [attr.aria-label]="t().deck.rewind"><app-icon name="rewind" /></button>
-          <button type="button" class="key" (pointerdown)="hold('forward')" (pointerup)="release()" (pointercancel)="release()" (pointerleave)="release()" [attr.aria-label]="t().deck.forward"><app-icon name="forward" /></button>
-          <button type="button" class="key" (click)="press('next')" [attr.aria-label]="t().deck.next"><app-icon name="next" /></button>
+          <button type="button" class="key" (click)="press('prev')" [attr.aria-label]="copy.deck.prev"><app-icon name="prev" /></button>
+          <button type="button" class="key" (pointerdown)="hold('rewind')" (pointerup)="release()" (pointercancel)="release()" (pointerleave)="release()" [attr.aria-label]="copy.deck.rewind"><app-icon name="rewind" /></button>
+          <button type="button" class="key" (pointerdown)="hold('forward')" (pointerup)="release()" (pointercancel)="release()" (pointerleave)="release()" [attr.aria-label]="copy.deck.forward"><app-icon name="forward" /></button>
+          <button type="button" class="key" (click)="press('next')" [attr.aria-label]="copy.deck.next"><app-icon name="next" /></button>
         </div>
         <div class="grid three">
-          <button type="button" class="key" (click)="press('tape')"><app-icon [name]="shown()?.tape ? 'eject' : 'play'" />{{ shown()?.tape ? t().remote.tapeOut : t().remote.tapeIn }}</button>
-          <button type="button" class="key" (click)="press('sound')" [attr.aria-pressed]="shown()?.muted === false"><app-icon [name]="shown()?.muted === false ? 'sound' : 'soundOff'" />{{ t().remote.sound }}</button>
-          <button type="button" class="key" (click)="press('light')" [attr.aria-pressed]="shown()?.lit === true"><app-icon name="lamp" />{{ t().remote.light }}</button>
+          <button type="button" class="key" (click)="press('tape')"><app-icon [name]="shown()?.tape ? 'eject' : 'play'" />{{ shown()?.tape ? copy.remote.tapeOut : copy.remote.tapeIn }}</button>
+          <button type="button" class="key" (click)="press('sound')" [attr.aria-pressed]="shown()?.muted === false"><app-icon [name]="shown()?.muted === false ? 'sound' : 'soundOff'" />{{ copy.remote.sound }}</button>
+          <button type="button" class="key" (click)="press('light')" [attr.aria-pressed]="shown()?.lit === true"><app-icon name="lamp" />{{ copy.remote.light }}</button>
         </div>
       }
     </section>
@@ -90,8 +89,7 @@ import {Logo} from '../logo/logo';
 export class RemotePad implements OnDestroy {
   readonly code = input<string | null>(null);
   readonly link = inject(RemoteLink);
-  private readonly language = inject(Language);
-  readonly t = computed(() => COPY[this.language.current()]);
+  readonly copy = COPY;
   readonly channels = CHANNELS;
   readonly shown = signal<RemoteState | null>(null);
   readonly status = signal<'connecting' | 'on' | 'gone'>('connecting');
@@ -101,7 +99,7 @@ export class RemotePad implements OnDestroy {
   private holding = false;
 
   constructor() {
-    const {remote} = this.t();
+    const {remote} = this.copy;
     const meta = inject(PageMeta);
     effect(() => {
       if (this.code()) return;

@@ -27,7 +27,7 @@ const DIGIT_MAP: Record<string, string[]> = {
   selector: 'app-led-clock',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <button type="button" (click)="toggleFormat()" [attr.aria-label]="ariaTime() + '. ' + state.t().tv.clock">
+    <button type="button" (click)="toggleFormat()" [attr.aria-label]="ariaTime() + '. ' + state.copy.tv.clock">
       @for (digit of leftDigits(); track $index) {
         <span class="digit">@for (bit of digit; track $index) {<i [class.on]="bit === '1'"></i>}</span>
       }

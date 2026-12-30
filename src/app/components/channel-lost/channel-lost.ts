@@ -10,9 +10,9 @@ import {Icon} from '../icon/icon';
   template: `
     <section class="channel" data-ground="ink">
       <i aria-hidden="true"></i>
-      <h1 class="display">{{ state.t().lost.title }}</h1>
-      <p class="soft">{{ state.t().lost.body }}</p>
-      <a class="action" routerLink="/">{{ state.t().lost.home }}<app-icon name="arrow" /></a>
+      <h1 class="display">{{ state.copy.lost.title }}</h1>
+      <p class="soft">{{ state.copy.lost.body }}</p>
+      <a class="action" routerLink="/">{{ state.copy.lost.home }}<app-icon name="arrow" /></a>
     </section>
   `,
   styles: `

@@ -15,49 +15,49 @@ type Failure = 'errUnavailable' | 'errRate' | 'errNetwork';
     <section class="channel" data-ground="ember">
       @if (sent(); as receipt) {
         <div class="sent" role="status">
-          <h1 class="display">{{ state.t().contact.sentTitle }}</h1>
-          <p>{{ state.t().contact.sentBody }} <b>{{ receipt.email }}</b></p>
-          <p>{{ state.t().contact.reference }}: <b>{{ receipt.reference }}</b></p>
-          <button type="button" class="action" (click)="reset()">{{ state.t().contact.again }}</button>
+          <h1 class="display">{{ state.copy.contact.sentTitle }}</h1>
+          <p>{{ state.copy.contact.sentBody }} <b>{{ receipt.email }}</b></p>
+          <p>{{ state.copy.contact.reference }}: <b>{{ receipt.reference }}</b></p>
+          <button type="button" class="action" (click)="reset()">{{ state.copy.contact.again }}</button>
         </div>
       } @else {
-        <h1 class="display">{{ state.t().contact.title }}</h1>
+        <h1 class="display">{{ state.copy.contact.title }}</h1>
         <form #formEl [formGroup]="form" (ngSubmit)="submit()" novalidate>
           <div class="field">
-            <label for="name">{{ state.t().contact.name }}</label>
+            <label for="name">{{ state.copy.contact.name }}</label>
             <input id="name" type="text" autocomplete="name" formControlName="name" [attr.aria-invalid]="invalid('name')" aria-describedby="name-error" />
-            <p id="name-error" class="error">@if (invalid('name')) {{{ state.t().contact.errName }}}</p>
+            <p id="name-error" class="error">@if (invalid('name')) {{{ state.copy.contact.errName }}}</p>
           </div>
           <div class="field">
-            <label for="email">{{ state.t().contact.email }}</label>
+            <label for="email">{{ state.copy.contact.email }}</label>
             <input id="email" type="email" autocomplete="email" formControlName="email" [attr.aria-invalid]="invalid('email')" aria-describedby="email-error" />
-            <p id="email-error" class="error">@if (invalid('email')) {{{ state.t().contact.errEmail }}}</p>
+            <p id="email-error" class="error">@if (invalid('email')) {{{ state.copy.contact.errEmail }}}</p>
           </div>
           <fieldset>
-            <legend>{{ state.t().contact.scope }}</legend>
+            <legend>{{ state.copy.contact.scope }}</legend>
             @for (scope of scopes; track scope) {
-              <label class="choice"><input type="radio" formControlName="scope" [value]="scope" /><span>{{ state.t().contact.scopes[scope] }}</span></label>
+              <label class="choice"><input type="radio" formControlName="scope" [value]="scope" /><span>{{ state.copy.contact.scopes[scope] }}</span></label>
             }
           </fieldset>
           <fieldset>
-            <legend>{{ state.t().contact.timeline }}</legend>
+            <legend>{{ state.copy.contact.timeline }}</legend>
             @for (time of timelines; track time) {
-              <label class="choice"><input type="radio" formControlName="timeline" [value]="time" /><span>{{ state.t().contact.timelines[time] }}</span></label>
+              <label class="choice"><input type="radio" formControlName="timeline" [value]="time" /><span>{{ state.copy.contact.timelines[time] }}</span></label>
             }
           </fieldset>
           <div class="field wide">
-            <label for="message">{{ state.t().contact.message }}</label>
-            <p id="message-hint" class="soft">{{ state.t().contact.messageHint }}</p>
+            <label for="message">{{ state.copy.contact.message }}</label>
+            <p id="message-hint" class="soft">{{ state.copy.contact.messageHint }}</p>
             <textarea id="message" rows="4" formControlName="message" [attr.aria-invalid]="invalid('message')" aria-describedby="message-hint message-error"></textarea>
-            <p id="message-error" class="error">@if (invalid('message')) {{{ state.t().contact.errMessage }}}</p>
+            <p id="message-error" class="error">@if (invalid('message')) {{{ state.copy.contact.errMessage }}}</p>
           </div>
 
           <div class="wide" role="alert">
             @if (failure(); as reason) {
               <div class="failure">
-                <p>{{ state.t().contact[reason] }}</p>
+                <p>{{ state.copy.contact[reason] }}</p>
                 @if (reason !== 'errRate') {
-                  <a class="text-link" [href]="mailto()">{{ state.t().contact.openEmail }}</a>
+                  <a class="text-link" [href]="mailto()">{{ state.copy.contact.openEmail }}</a>
                 }
               </div>
             }
@@ -65,12 +65,12 @@ type Failure = 'errUnavailable' | 'errRate' | 'errNetwork';
 
           <div class="wide end">
             <button type="submit" class="action" [disabled]="sending()">
-              {{ sending() ? state.t().contact.sending : state.t().contact.send }}<app-icon name="arrow" />
+              {{ sending() ? state.copy.contact.sending : state.copy.contact.send }}<app-icon name="arrow" />
             </button>
             <p>
-              {{ state.t().contact.orEmail }}
+              {{ state.copy.contact.orEmail }}
               <a [href]="'mailto:' + email">{{ email }}</a>
-              <button type="button" class="copy" (click)="copyEmail()" [attr.aria-label]="copied() ? state.t().contact.copied : state.t().contact.copy">
+              <button type="button" class="copy" (click)="copyEmail()" [attr.aria-label]="copied() ? state.copy.contact.copied : state.copy.contact.copy">
                 <app-icon [name]="copied() ? 'check' : 'copy'" />
               </button>
             </p>
@@ -178,7 +178,7 @@ export class ChannelContact {
 
   mailto(): string {
     const {name, email, scope, timeline, message} = this.form.getRawValue();
-    const t = this.state.t().contact;
+    const t = this.state.copy.contact;
     const body = [message, '', `${name} <${email}>`, `${t.scope}: ${t.scopes[scope]}`, `${t.timeline}: ${t.timelines[timeline]}`];
     return `mailto:${this.email}?subject=${encodeURIComponent(t.subject)}&body=${encodeURIComponent(body.join('\n'))}`;
   }

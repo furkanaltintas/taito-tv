@@ -15,10 +15,10 @@ import {Icon} from '../icon/icon';
         <span aria-hidden="true">TAIT</span><i #dot aria-hidden="true"></i>
       </h1>
       <div #foot class="foot">
-        <p>{{ state.t().home.statement }}</p>
+        <p>{{ state.copy.home.statement }}</p>
         <div class="actions">
-          <a class="action" routerLink="/work">{{ state.t().home.work }}<app-icon name="arrow" /></a>
-          <a class="text-link" routerLink="/contact">{{ state.t().home.contact }}</a>
+          <a class="action" routerLink="/work">{{ state.copy.home.work }}<app-icon name="arrow" /></a>
+          <a class="text-link" routerLink="/contact">{{ state.copy.home.contact }}</a>
         </div>
       </div>
     </section>

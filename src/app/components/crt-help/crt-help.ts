@@ -6,13 +6,13 @@ import {CrtState} from '../../services/crt-state';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div role="dialog" aria-labelledby="help-title" class="sheet" data-ground="bone">
-      <h2 id="help-title" class="display">{{ state.t().help.title }}</h2>
+      <h2 id="help-title" class="display">{{ state.copy.help.title }}</h2>
       <dl>
-        @for (item of state.t().help.items; track item[0]) {
+        @for (item of state.copy.help.items; track item[0]) {
           <div><dt>{{ item[0] }}</dt><dd>{{ item[1] }}</dd></div>
         }
       </dl>
-      <button #close type="button" class="action" (click)="state.toggleHelp()">{{ state.t().help.close }}</button>
+      <button #close type="button" class="action" (click)="state.toggleHelp()">{{ state.copy.help.close }}</button>
     </div>
   `,
   styles: `

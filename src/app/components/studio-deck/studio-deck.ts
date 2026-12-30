@@ -20,14 +20,14 @@ import {WindKey} from './wind-key';
     '(window:blur)': 'wind.stop()',
   },
   template: `
-    <section class="deck" [attr.aria-label]="state.t().deck.label">
+    <section class="deck" [attr.aria-label]="state.copy.deck.label">
       <div class="bay">
         <a
           class="window tape-slot"
           [class.open]="state.deckOpen()"
           [routerLink]="target() ? '/work' : ['/work', first.id]"
-          [attr.aria-label]="target() ? state.t().deck.eject : state.t().deck.load"
-          [title]="target() ? state.t().deck.eject : state.t().deck.load"
+          [attr.aria-label]="target() ? state.copy.deck.eject : state.copy.deck.load"
+          [title]="target() ? state.copy.deck.eject : state.copy.deck.load"
         >
           <span class="tape-seat">
             @if (tape(); as project) {
@@ -35,19 +35,19 @@ import {WindKey} from './wind-key';
             }
           </span>
           @if (!tape() && !state.deckOpen()) {
-            <span class="empty">{{ state.t().deck.empty }}</span>
+            <span class="empty">{{ state.copy.deck.empty }}</span>
           }
           <span class="flap" aria-hidden="true"></span>
         </a>
         <div class="transport">
           @if (target()) {
-            <a class="key" [routerLink]="['/work', neighbour(-1).id]" [appWindKey]="-1" [attr.aria-label]="state.t().deck.prev"><app-icon name="prev" /></a>
-            <button type="button" class="key wind" [appWindKey]="-1" [class.down]="wind.direction() < 0" [attr.aria-label]="state.t().deck.rewind" [title]="state.t().deck.rewind"><app-icon name="rewind" /></button>
-            <button type="button" class="key wind" [appWindKey]="1" [class.down]="wind.direction() > 0" [attr.aria-label]="state.t().deck.forward" [title]="state.t().deck.forward"><app-icon name="forward" /></button>
-            <a class="key" [routerLink]="['/work', neighbour(1).id]" [appWindKey]="1" [attr.aria-label]="state.t().deck.next"><app-icon name="next" /></a>
-            <a class="key" routerLink="/work" [attr.aria-label]="state.t().deck.eject"><app-icon name="eject" /></a>
+            <a class="key" [routerLink]="['/work', neighbour(-1).id]" [appWindKey]="-1" [attr.aria-label]="state.copy.deck.prev"><app-icon name="prev" /></a>
+            <button type="button" class="key wind" [appWindKey]="-1" [class.down]="wind.direction() < 0" [attr.aria-label]="state.copy.deck.rewind" [title]="state.copy.deck.rewind"><app-icon name="rewind" /></button>
+            <button type="button" class="key wind" [appWindKey]="1" [class.down]="wind.direction() > 0" [attr.aria-label]="state.copy.deck.forward" [title]="state.copy.deck.forward"><app-icon name="forward" /></button>
+            <a class="key" [routerLink]="['/work', neighbour(1).id]" [appWindKey]="1" [attr.aria-label]="state.copy.deck.next"><app-icon name="next" /></a>
+            <a class="key" routerLink="/work" [attr.aria-label]="state.copy.deck.eject"><app-icon name="eject" /></a>
           } @else {
-            <a class="key load" [routerLink]="['/work', first.id]" [attr.aria-label]="state.t().deck.load"><app-icon name="play" /><span>{{ state.t().deck.load }}</span></a>
+            <a class="key load" [routerLink]="['/work', first.id]" [attr.aria-label]="state.copy.deck.load"><app-icon name="play" /><span>{{ state.copy.deck.load }}</span></a>
           }
         </div>
       </div>
@@ -67,13 +67,13 @@ import {WindKey} from './wind-key';
         <button type="button" class="key" (click)="state.toggleLighting()" [attr.aria-pressed]="lampOn()" [attr.aria-label]="lampLabel()" [title]="lampLabel()">
           <app-icon name="lamp" />
         </button>
-        <button type="button" class="key help" (click)="remote.togglePanel()" [class.down]="remote.phones() > 0" [attr.aria-expanded]="remote.panelOpen()" [attr.aria-label]="state.t().remote.open" [title]="state.t().remote.open">
+        <button type="button" class="key help" (click)="remote.togglePanel()" [class.down]="remote.phones() > 0" [attr.aria-expanded]="remote.panelOpen()" [attr.aria-label]="state.copy.remote.open" [title]="state.copy.remote.open">
           <app-icon name="remote" />
         </button>
-        <button type="button" class="key help" (click)="state.toggleHelp()" [attr.aria-label]="state.t().deck.help" [title]="state.t().deck.help">
+        <button type="button" class="key help" (click)="state.toggleHelp()" [attr.aria-label]="state.copy.deck.help" [title]="state.copy.deck.help">
           <app-icon name="help" />
         </button>
-        <button type="button" class="key small-only" (click)="state.togglePower()" [attr.aria-pressed]="state.poweredOn()" [attr.aria-label]="state.poweredOn() ? state.t().tv.powerOff : state.t().tv.powerOn">
+        <button type="button" class="key small-only" (click)="state.togglePower()" [attr.aria-pressed]="state.poweredOn()" [attr.aria-label]="state.poweredOn() ? state.copy.tv.powerOff : state.copy.tv.powerOn">
           <app-icon name="power" />
         </button>
       </div>
@@ -150,9 +150,9 @@ export class StudioDeck implements OnDestroy {
   );
   readonly lampOn = computed(() => this.state.lightingMode() === 'studio');
 
-  readonly soundLabel = computed(() => this.state.t().deck[this.state.muted() ? 'soundOn' : 'soundOff']);
-  readonly motionLabel = computed(() => this.state.t().deck[this.state.ambientLoop() ? 'motionOff' : 'motionOn']);
-  readonly lampLabel = computed(() => this.state.t().deck[this.lampOn() ? 'lampOff' : 'lampOn']);
+  readonly soundLabel = computed(() => this.state.copy.deck[this.state.muted() ? 'soundOn' : 'soundOff']);
+  readonly motionLabel = computed(() => this.state.copy.deck[this.state.ambientLoop() ? 'motionOff' : 'motionOn']);
+  readonly lampLabel = computed(() => this.state.copy.deck[this.lampOn() ? 'lampOff' : 'lampOn']);
 
   private readonly seconds = signal(0);
   readonly counter = computed(() => {

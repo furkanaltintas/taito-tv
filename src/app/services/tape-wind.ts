@@ -17,7 +17,7 @@ export class TapeWind {
     cancelAnimationFrame(this.frame);
     this.direction.set(direction);
     this.sfx.setWhirr(!this.state.muted());
-    const {osd} = this.state.t();
+    const {osd} = this.state.copy;
     this.state.showOsd(direction < 0 ? osd.rewind : osd.forward, '', 60_000);
 
     // The motor needs a moment to reach full speed.
@@ -46,6 +46,6 @@ export class TapeWind {
     cancelAnimationFrame(this.frame);
     this.direction.set(0);
     this.sfx.setWhirr(false);
-    this.state.showOsd(this.state.tapeId() ? this.state.t().osd.play : '', '', this.state.tapeId() ? 900 : 0);
+    this.state.showOsd(this.state.tapeId() ? this.state.copy.osd.play : '', '', this.state.tapeId() ? 900 : 0);
   }
 }

@@ -9,23 +9,23 @@ import {Icon} from '../icon/icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="channel" data-ground="bone">
-      <h1 class="display">{{ state.t().about.title }}</h1>
+      <h1 class="display">{{ state.copy.about.title }}</h1>
       <div class="intro">
         <img
           src="/images/studio-poster-640.webp"
           width="640"
           height="857"
-          [alt]="state.t().about.posterAlt"
+          [alt]="state.copy.about.posterAlt"
         />
         <div class="text">
-          <p>{{ state.t().about.p1 }}</p>
-          <p>{{ state.t().about.p2 }}</p>
-          <a class="action" routerLink="/contact">{{ state.t().about.cta }}<app-icon name="arrow" /></a>
+          <p>{{ state.copy.about.p1 }}</p>
+          <p>{{ state.copy.about.p2 }}</p>
+          <a class="action" routerLink="/contact">{{ state.copy.about.cta }}<app-icon name="arrow" /></a>
         </div>
       </div>
-      <h2 class="display">{{ state.t().about.doTitle }}</h2>
+      <h2 class="display">{{ state.copy.about.doTitle }}</h2>
       <dl>
-        @for (item of state.t().about.does; track $index) {
+        @for (item of state.copy.about.does; track $index) {
           <div><dt>{{ item[0] }}</dt><dd>{{ item[1] }}</dd></div>
         }
       </dl>

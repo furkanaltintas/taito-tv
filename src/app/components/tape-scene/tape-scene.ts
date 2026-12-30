@@ -42,7 +42,7 @@ const pose = ({x = 0, y = 0, scale = 1, tilt = 0, turn = 0, roll = 0}: Pose): st
           <div class="face">
             <div class="label">
               <app-project-still [project]="project" [eager]="true" sizes="200px" />
-              <p><b>{{ project.title }}</b><span>{{ project.kind[state.lang()] }}</span></p>
+              <p><b>{{ project.title }}</b><span>{{ project.kind }}</span></p>
             </div>
             <div class="windows">
             <span class="window full"><i></i></span>

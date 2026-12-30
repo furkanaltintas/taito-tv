@@ -17,33 +17,33 @@ import {ProjectStill} from '../project-still/project-still';
       <article class="tape" data-ground="ink">
         <app-project-still class="cover" [project]="item" [eager]="true" sizes="(min-width: 1024px) 1000px, 100vw" />
         <div class="body">
-          <p class="soft">{{ state.t().work.concept }}, {{ item.year }}. {{ item.kind[state.lang()] }}</p>
+          <p class="soft">{{ state.copy.work.concept }}, {{ item.year }}. {{ item.kind }}</p>
           <h1 class="display">{{ item.title }}</h1>
-          <p class="summary">{{ item.summary[state.lang()] }}</p>
+          <p class="summary">{{ item.summary }}</p>
           <div class="columns">
             <section>
-              <h2>{{ state.t().work.question }}</h2>
-              <p class="question">{{ item.question[state.lang()] }}</p>
+              <h2>{{ state.copy.work.question }}</h2>
+              <p class="question">{{ item.question }}</p>
             </section>
             <section>
-              <h2>{{ state.t().work.answer }}</h2>
-              <p>{{ item.answer[state.lang()] }}</p>
-              <h2>{{ state.t().work.parts }}</h2>
-              <p>{{ item.parts[state.lang()].join(', ') }}</p>
+              <h2>{{ state.copy.work.answer }}</h2>
+              <p>{{ item.answer }}</p>
+              <h2>{{ state.copy.work.parts }}</h2>
+              <p>{{ item.parts.join(', ') }}</p>
             </section>
           </div>
           <a class="next" [routerLink]="['/work', next().id]">
-            <span class="soft">{{ state.t().work.next }}</span>
+            <span class="soft">{{ state.copy.work.next }}</span>
             <b class="display">{{ next().title }}<app-icon name="arrow" /></b>
           </a>
-          <a class="text-link" routerLink="/work"><app-icon name="back" />{{ state.t().work.all }}</a>
+          <a class="text-link" routerLink="/work"><app-icon name="back" />{{ state.copy.work.all }}</a>
         </div>
       </article>
     } @else {
       <section class="shelf" data-ground="ink">
         <div class="list">
-          <h1 class="sr-only">{{ state.t().work.title }}</h1>
-          <p class="note soft">{{ state.t().work.note }}</p>
+          <h1 class="sr-only">{{ state.copy.work.title }}</h1>
+          <p class="note soft">{{ state.copy.work.note }}</p>
           <ul>
             @for (item of tapes; track item.id; let i = $index) {
               <li>
@@ -55,7 +55,7 @@ import {ProjectStill} from '../project-still/project-still';
                 >
                   <app-project-still class="thumb" [project]="item" [eager]="i === 0" sizes="(min-width: 720px) 1px, 100vw" />
                   <span class="display">{{ item.title }}</span>
-                  <span class="meta soft">{{ item.kind[state.lang()] }}, {{ item.year }}</span>
+                  <span class="meta soft">{{ item.kind }}, {{ item.year }}</span>
                 </a>
               </li>
             }

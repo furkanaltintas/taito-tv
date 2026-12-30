@@ -5,7 +5,7 @@ import {CrtState} from '../../services/crt-state';
   selector: 'app-crt-test-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="card" role="img" [attr.aria-label]="state.t().tv.testCard">
+    <div class="card" role="img" [attr.aria-label]="state.copy.tv.testCard">
       <div class="bars">
         @for (color of bars; track color) {
           <i [style.background]="color"></i>

@@ -11,12 +11,12 @@ import {CrtState} from '../../services/crt-state';
         [src]="'/images/' + still + '-1200.webp'"
         [srcset]="'/images/' + still + '-640.webp 640w, /images/' + still + '-1200.webp 1200w'"
         [sizes]="sizes()"
-        [alt]="project().alt[state.lang()]"
+        [alt]="project().alt"
         [attr.loading]="eager() ? 'eager' : 'lazy'"
         [attr.fetchpriority]="eager() ? 'high' : null"
       />
     } @else if (project().drawing === 'court') {
-      <svg class="court" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" [attr.aria-label]="project().alt[state.lang()]">
+      <svg class="court" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" [attr.aria-label]="project().alt">
         <rect width="400" height="300" fill="#26201b" />
         <path d="M200 0V300" />
         <rect class="paddle" x="52" y="132" width="13" height="84" />
@@ -24,7 +24,7 @@ import {CrtState} from '../../services/crt-state';
         <circle class="label" cx="262" cy="128" r="27" />
       </svg>
     } @else {
-      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" [attr.aria-label]="project().alt[state.lang()]">
+      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" [attr.aria-label]="project().alt">
         <rect width="400" height="300" fill="#26201b" />
         @for (radius of grooves; track radius) {
           <circle cx="250" cy="150" [attr.r]="radius" />

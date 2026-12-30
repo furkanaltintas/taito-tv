@@ -9,8 +9,8 @@ import {CrtState} from '../../services/crt-state';
   template: `
     <section class="channel" data-ground="ink">
       <canvas #sea aria-hidden="true"></canvas>
-      <h1 class="display">{{ state.t().night.title }}</h1>
-      <p>{{ state.t().night.body }}</p>
+      <h1 class="display">{{ state.copy.night.title }}</h1>
+      <p>{{ state.copy.night.body }}</p>
     </section>
   `,
   styles: `

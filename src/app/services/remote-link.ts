@@ -87,7 +87,7 @@ export class RemoteLink {
   private count(phones: number): void {
     const before = this.phones();
     this.phones.set(phones);
-    const {remote} = this.state.t();
+    const {remote} = this.state.copy;
     if (phones > before) {
       this.panelOpen.set(false);
       this.state.showOsd(remote.name, remote.connected, 2200);

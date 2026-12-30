@@ -15,8 +15,8 @@ import {SoundFx} from '../../services/sound-fx';
       tabindex="0"
       [class.held]="held()"
       [style.transform]="'rotate(' + reception.angle() + 'deg)'"
-      [attr.aria-label]="state.t().antenna.label"
-      [title]="state.t().antenna.label"
+      [attr.aria-label]="state.copy.antenna.label"
+      [title]="state.copy.antenna.label"
       [attr.aria-valuemin]="-max"
       [attr.aria-valuemax]="max"
       [attr.aria-valuenow]="reception.angle()"
@@ -59,7 +59,7 @@ export class Antenna {
   private slack = 0;
 
   readonly reading = computed(() => {
-    const {antenna} = this.state.t();
+    const {antenna} = this.state.copy;
     if (this.reception.hiddenStation()) return antenna.hidden;
     return this.reception.snow() > 0 ? antenna.snowy : antenna.clear;
   });

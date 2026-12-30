@@ -21,11 +21,11 @@ import {BALL, BREADTH, DotMatch, INSET, PADDLE} from './dot-match';
       @if (phase() !== 'playing') {
         <div class="card">
           <h1 class="display">{{ heading() }}</h1>
-          <p>{{ state.t().game[touch ? 'touch' : 'how'] }}</p>
-          <button #start type="button" class="action" (click)="begin()">{{ phase() === 'over' ? state.t().game.again : state.t().game.start }}</button>
+          <p>{{ state.copy.game[touch ? 'touch' : 'how'] }}</p>
+          <button #start type="button" class="action" (click)="begin()">{{ phase() === 'over' ? state.copy.game.again : state.copy.game.start }}</button>
         </div>
       }
-      <p class="sr-only" aria-live="polite">{{ state.t().game.score }}: {{ score()[0] }}, {{ score()[1] }}</p>
+      <p class="sr-only" aria-live="polite">{{ state.copy.game.score }}: {{ score()[0] }}, {{ score()[1] }}</p>
     </section>
   `,
   styles: `
@@ -53,7 +53,7 @@ export class DotGame implements OnDestroy {
   readonly score = signal<readonly [number, number]>([0, 0]);
   readonly upright = signal(false);
   readonly heading = computed(() => {
-    const {game} = this.state.t();
+    const {game} = this.state.copy;
     if (this.phase() !== 'over') return 'Nokta';
     return this.score()[0] > this.score()[1] ? game.won : game.lost;
   });

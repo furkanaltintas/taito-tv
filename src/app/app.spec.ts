@@ -5,7 +5,6 @@ import {Router, provideRouter} from '@angular/router';
 import {App} from './app';
 import {routes} from './app.routes';
 import {COPY} from './data/copy';
-import {PROJECTS} from './data/projects';
 import {RemotePad} from './components/remote-pad/remote-pad';
 import {CrtState} from './services/crt-state';
 import {HIDDEN_ANGLE, Reception} from './services/reception';
@@ -25,7 +24,6 @@ describe('App', () => {
   }
 
   beforeEach(async () => {
-    document.cookie = 'lang=en; path=/';
     window.matchMedia = ((query: string) => ({
       matches: true,
       media: query,
@@ -56,12 +54,12 @@ describe('App', () => {
   it('ejects the tape when the slot is pressed', async () => {
     await open('/work/kuro-radio');
     const slot = element.querySelector<HTMLAnchorElement>('.tape-slot')!;
-    expect(slot.getAttribute('aria-label')).toBe(COPY.en.deck.eject);
+    expect(slot.getAttribute('aria-label')).toBe(COPY.deck.eject);
     slot.click();
     await new Promise((done) => setTimeout(done));
     TestBed.tick();
     expect(state.tapeId()).toBeNull();
-    expect(slot.getAttribute('aria-label')).toBe(COPY.en.deck.load);
+    expect(slot.getAttribute('aria-label')).toBe(COPY.deck.load);
   });
 
   it('shows the lost channel for unknown pages and unknown projects', async () => {
@@ -132,16 +130,5 @@ describe('App', () => {
     await TestBed.inject(Router).navigateByUrl('/remote/nope');
     TestBed.tick();
     expect(state.lost()).toBe(true);
-  });
-
-  it('translates every project and switches language', async () => {
-    await open('/work');
-    state.toggleLang();
-    expect(state.t()).toBe(COPY.tr);
-    expect(document.documentElement.lang).toBe('tr');
-    for (const project of PROJECTS) {
-      expect(project.summary.tr).not.toBe(project.summary.en);
-      expect(project.parts.tr.length).toBe(project.parts.en.length);
-    }
   });
 });

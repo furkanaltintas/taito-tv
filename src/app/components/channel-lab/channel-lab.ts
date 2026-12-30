@@ -33,39 +33,39 @@ interface SynthKey {
   template: `
     <section class="channel" data-ground="ink">
       <header>
-        <h1 class="display">{{ state.t().lab.title }}</h1>
-        <p class="soft">{{ state.t().lab.note }}</p>
+        <h1 class="display">{{ state.copy.lab.title }}</h1>
+        <p class="soft">{{ state.copy.lab.note }}</p>
         <div class="tools">
           <button type="button" class="tool" (click)="toggleSynthAudio()" [attr.aria-label]="soundLabel()" [title]="soundLabel()"><app-icon [name]="synthEnabled() ? 'sound' : 'soundOff'" /></button>
           <button type="button" class="tool" (click)="togglePause()" [attr.aria-label]="pauseLabel()" [title]="pauseLabel()"><app-icon [name]="paused() ? 'play' : 'pause'" /></button>
-          <button type="button" class="tool" (click)="resetDefaults()" [attr.aria-label]="state.t().lab.reset" [title]="state.t().lab.reset"><app-icon name="reset" /></button>
+          <button type="button" class="tool" (click)="resetDefaults()" [attr.aria-label]="state.copy.lab.reset" [title]="state.copy.lab.reset"><app-icon name="reset" /></button>
         </div>
       </header>
 
-      <canvas #scopeCanvas role="img" [attr.aria-label]="state.t().lab.scope"></canvas>
+      <canvas #scopeCanvas role="img" [attr.aria-label]="state.copy.lab.scope"></canvas>
 
       <div class="controls">
-        <div class="waves" role="group" [attr.aria-label]="state.t().lab.wave">
+        <div class="waves" role="group" [attr.aria-label]="state.copy.lab.wave">
           @for (mode of waveModes; track mode) {
-            <button type="button" (click)="waveMode.set(mode)" [attr.aria-pressed]="waveMode() === mode">{{ state.t().lab.waves[mode] }}</button>
+            <button type="button" (click)="waveMode.set(mode)" [attr.aria-pressed]="waveMode() === mode">{{ state.copy.lab.waves[mode] }}</button>
           }
         </div>
-        <label>{{ state.t().lab.freq }}
+        <label>{{ state.copy.lab.freq }}
           <input type="range" min="1" max="10" step="0.5" [value]="frequency()" (input)="onFrequencyInput($event)" />
         </label>
-        <label>{{ state.t().lab.depth }}
+        <label>{{ state.copy.lab.depth }}
           <input type="range" min="1" max="7" step="1" [value]="harmonics()" (input)="onHarmonicsInput($event)" />
         </label>
-        <div class="tints" role="group" [attr.aria-label]="state.t().lab.phosphor">
+        <div class="tints" role="group" [attr.aria-label]="state.copy.lab.phosphor">
           @for (tint of phosphorTints; track tint.id) {
-            <button type="button" (click)="tintColor.set(tint.color)" [style.--tint]="tint.color" [attr.aria-label]="state.t().lab.tints[tint.id]" [attr.aria-pressed]="tintColor() === tint.color"></button>
+            <button type="button" (click)="tintColor.set(tint.color)" [style.--tint]="tint.color" [attr.aria-label]="state.copy.lab.tints[tint.id]" [attr.aria-pressed]="tintColor() === tint.color"></button>
           }
         </div>
       </div>
 
-      <div class="keys" role="group" [attr.aria-label]="state.t().lab.keys">
+      <div class="keys" role="group" [attr.aria-label]="state.copy.lab.keys">
         @for (k of synthKeys; track k.note) {
-          <button type="button" [class.down]="lastNote() === k.note && state.audioEnergy() > 0.1" (pointerdown)="playKey(k)" (click)="onKeyClick($event, k)" [attr.aria-label]="state.t().lab.keyNote + ' ' + k.note">
+          <button type="button" [class.down]="lastNote() === k.note && state.audioEnergy() > 0.1" (pointerdown)="playKey(k)" (click)="onKeyClick($event, k)" [attr.aria-label]="state.copy.lab.keyNote + ' ' + k.note">
             <b>{{ k.note }}</b><kbd>{{ k.key }}</kbd>
           </button>
         }
@@ -152,8 +152,8 @@ export class ChannelLab implements AfterViewInit, OnDestroy {
   private rafId: number | null = null;
   private time = 0;
 
-  readonly soundLabel = computed(() => this.state.t().lab[this.synthEnabled() ? 'soundOff' : 'soundOn']);
-  readonly pauseLabel = computed(() => this.state.t().lab[this.paused() ? 'resume' : 'pause']);
+  readonly soundLabel = computed(() => this.state.copy.lab[this.synthEnabled() ? 'soundOff' : 'soundOn']);
+  readonly pauseLabel = computed(() => this.state.copy.lab[this.paused() ? 'resume' : 'pause']);
 
   constructor() {
     effect(() => {

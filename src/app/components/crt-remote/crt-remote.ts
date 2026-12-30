@@ -9,22 +9,22 @@ import {RemoteLink} from '../../services/remote-link';
   template: `
     <div role="dialog" aria-labelledby="remote-title" class="sheet" data-ground="bone">
       <div class="words">
-        <h2 id="remote-title" class="display">{{ state.t().remote.title }}</h2>
+        <h2 id="remote-title" class="display">{{ state.copy.remote.title }}</h2>
         @switch (link.status()) {
           @case ('ready') {
-            <p>{{ state.t().remote.body }}</p>
+            <p>{{ state.copy.remote.body }}</p>
             <a [href]="link.address()" target="_blank" rel="noopener">{{ link.address() }}</a>
           }
           @case ('failed') {
-            <p role="alert">{{ state.t().remote.failed }}</p>
+            <p role="alert">{{ state.copy.remote.failed }}</p>
             <div class="choices">
-              <button type="button" class="action" (click)="link.openPad()">{{ state.t().remote.here }}</button>
-              <button type="button" class="text-link" (click)="link.open()">{{ state.t().remote.retry }}</button>
+              <button type="button" class="action" (click)="link.openPad()">{{ state.copy.remote.here }}</button>
+              <button type="button" class="text-link" (click)="link.open()">{{ state.copy.remote.retry }}</button>
             </div>
           }
-          @default { <p>{{ state.t().remote.opening }}</p> }
+          @default { <p>{{ state.copy.remote.opening }}</p> }
         }
-        <button #close type="button" [class]="link.status() === 'failed' ? 'text-link' : 'action'" (click)="link.togglePanel()">{{ state.t().remote.close }}</button>
+        <button #close type="button" [class]="link.status() === 'failed' ? 'text-link' : 'action'" (click)="link.togglePanel()">{{ state.copy.remote.close }}</button>
       </div>
       <div class="code" aria-hidden="true">
         @if (link.status() === 'ready' && code(); as qr) {

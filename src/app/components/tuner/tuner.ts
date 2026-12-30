@@ -9,7 +9,7 @@ import {CrtState} from '../../services/crt-state';
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <nav [attr.aria-label]="state.t().navLabel">
+    <nav [attr.aria-label]="state.copy.navLabel">
       <div class="scale" aria-hidden="true">
         <span class="dot" [style.transform]="'translateX(' + position() * 100 + '%)'"><i></i></span>
       </div>
@@ -17,7 +17,7 @@ import {CrtState} from '../../services/crt-state';
         @for (channel of channels; track channel.id) {
           <li>
             <a [routerLink]="channel.route" [attr.aria-current]="current() === channel.id ? 'page' : null">
-              {{ state.t().nav[channel.id] }}
+              {{ state.copy.nav[channel.id] }}
             </a>
           </li>
         }

@@ -1,10 +1,9 @@
 import {isPlatformBrowser} from '@angular/common';
 import {Injectable, PLATFORM_ID, computed, inject, signal} from '@angular/core';
 import {Router} from '@angular/router';
-import {COPY, Copy} from '../data/copy';
+import {COPY} from '../data/copy';
 import {TAPES} from '../data/projects';
 import {CHANNELS, ChannelId, ChannelMeta, DISPLAY_MODES, DisplayMode} from '../data/channels';
-import {Language} from './language';
 import {PageMeta} from './page-meta';
 import {SoundFx} from './sound-fx';
 
@@ -15,7 +14,6 @@ export class CrtState {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly router = inject(Router);
   private readonly sfx = inject(SoundFx);
-  private readonly language = inject(Language);
   private readonly pageMeta = inject(PageMeta);
 
   private switchTimer: ReturnType<typeof setTimeout> | null = null;
@@ -46,7 +44,6 @@ export class CrtState {
   readonly announcement = signal('');
 
   // New immersive studio features
-  readonly lang = this.language.current.asReadonly();
   readonly lightingMode = signal<LightingMode>('night');
   readonly testCardActive = signal(false);
   readonly helpOpen = signal(false);
@@ -63,7 +60,7 @@ export class CrtState {
   /** A game is on: the room holds still, so every frame goes to the picture. */
   readonly gameOn = signal(false);
 
-  readonly t = computed<Copy>(() => COPY[this.lang()]);
+  readonly copy = COPY;
 
   readonly activeChannel = computed<ChannelMeta>(
     () => CHANNELS.find((ch) => ch.id === this.activeChannelId()) ?? CHANNELS[0],
@@ -91,20 +88,11 @@ export class CrtState {
     }, durationMs);
   }
 
-  toggleLang(): void {
-    const next = this.lang() === 'en' ? 'tr' : 'en';
-    this.language.set(next);
-    this.updateMeta();
-    this.sfx.playDialClick(this.muted());
-    this.pulseAudio(0.45, 160);
-    this.announcement.set(next === 'tr' ? 'Dil Türkçe olarak değiştirildi' : 'Language set to English');
-  }
-
   toggleLighting(): void {
     const next: LightingMode = this.lightingMode() === 'night' ? 'studio' : 'night';
     this.lightingMode.set(next);
     this.sfx.playDialClick(this.muted());
-    const {osd} = this.t();
+    const {osd} = this.copy;
     this.showOsd(osd.light, next === 'studio' ? osd.on : osd.off, 1200);
   }
 
@@ -118,7 +106,7 @@ export class CrtState {
     this.sfx.playChannelStatic(this.muted());
     this.pulseAudio(0.55, 220);
     if (next) {
-      this.showOsd('CH 0', this.t().tv.testCard, 1500);
+      this.showOsd('CH 0', this.copy.tv.testCard, 1500);
     } else {
       this.showStation();
     }
@@ -190,7 +178,7 @@ export class CrtState {
     if (this.activeChannelId() !== 'work' || this.lost()) return;
     const project = TAPES.find((item) => item.id === id);
     if (project) {
-      this.showOsd(this.t().osd.play, project.title, 1600);
+      this.showOsd(this.copy.osd.play, project.title, 1600);
       this.pulseAudio(0.8, 260);
     } else {
       this.showStation();
@@ -208,14 +196,14 @@ export class CrtState {
 
   private showStation(): void {
     if (this.lost()) {
-      this.showOsd('CH --', this.t().osd.lost);
+      this.showOsd('CH --', this.copy.osd.lost);
     } else {
-      this.showOsd(`CH ${Number(this.activeChannel().number)}`, this.t().nav[this.activeChannelId()]);
+      this.showOsd(`CH ${Number(this.activeChannel().number)}`, this.copy.nav[this.activeChannelId()]);
     }
   }
 
   private pageTitle(): string {
-    const t = this.t();
+    const t = this.copy;
     if (this.lost()) return t.seo.lost[0];
     const project = TAPES.find((item) => item.id === this.projectId());
     return project ? project.title : t.seo[this.activeChannelId()][0];
@@ -227,7 +215,7 @@ export class CrtState {
     const title = this.pageTitle();
     this.pageMeta.update({
       title: page === 'home' ? title : `${title} | Taito`,
-      description: project ? project.summary[this.lang()] : this.t().seo[page][1],
+      description: project ? project.summary : this.copy.seo[page][1],
       path: this.path,
       image: `/images/${project?.still ?? 'work-kinetik'}.jpg`,
       found: !this.lost(),
@@ -254,15 +242,15 @@ export class CrtState {
     this.displayMode.set(next.id);
     this.sfx.playDialClick(this.muted());
     this.pulseAudio(0.35, 140);
-    const label = this.t().tv.pictureModes[next.id];
-    this.announcement.set(`${this.t().osd.picture}: ${label}`);
-    this.showOsd(this.t().osd.picture, label);
+    const label = this.copy.tv.pictureModes[next.id];
+    this.announcement.set(`${this.copy.osd.picture}: ${label}`);
+    this.showOsd(this.copy.osd.picture, label);
   }
 
   setBrightness(value: number): void {
     const clamped = Math.min(115, Math.max(60, Math.round(value)));
     this.brightness.set(clamped);
-    this.showOsd(this.t().osd.brightness, `${clamped}%`, 950);
+    this.showOsd(this.copy.osd.brightness, `${clamped}%`, 950);
   }
 
   togglePower(): void {
@@ -277,7 +265,7 @@ export class CrtState {
     if (this.reducedMotion()) {
       this.poweredOn.set(nextOn);
       this.powerTransition.set('idle');
-      this.announcement.set(`${this.t().tv.power}: ${nextOn ? this.t().osd.on : this.t().osd.off}`);
+      this.announcement.set(`${this.copy.tv.power}: ${nextOn ? this.copy.osd.on : this.copy.osd.off}`);
       if (nextOn) {
         this.showStation();
       }
@@ -288,7 +276,7 @@ export class CrtState {
       this.powerTransition.set('off');
       this.osdVisible.set(false);
       this.helpOpen.set(false);
-      this.announcement.set(`${this.t().tv.power}: ${this.t().osd.off}`);
+      this.announcement.set(`${this.copy.tv.power}: ${this.copy.osd.off}`);
       this.beamTimer = setTimeout(() => {
         this.poweredOn.set(false);
         this.powerTransition.set('idle');
@@ -296,7 +284,7 @@ export class CrtState {
     } else {
       this.poweredOn.set(true);
       this.powerTransition.set('on');
-      this.announcement.set(`${this.t().tv.power}: ${this.t().osd.on}`);
+      this.announcement.set(`${this.copy.tv.power}: ${this.copy.osd.on}`);
       this.showStation();
       this.beamTimer = setTimeout(() => {
         this.powerTransition.set('idle');
@@ -311,7 +299,7 @@ export class CrtState {
     this.sfx.playDegauss(this.muted());
     this.pulseAudio(0.95, 420);
     this.degaussing.set(true);
-    this.announcement.set(this.t().osd.degauss);
+    this.announcement.set(this.copy.osd.degauss);
     if (this.degaussTimer) {
       clearTimeout(this.degaussTimer);
     }
@@ -327,14 +315,14 @@ export class CrtState {
       this.sfx.playDialClick(false);
       this.pulseAudio(0.5, 180);
     }
-    const {osd} = this.t();
+    const {osd} = this.copy;
     this.announcement.set(`${osd.sound}: ${nextMuted ? osd.off : osd.on}`);
     this.showOsd(osd.sound, nextMuted ? osd.off : osd.on, 1100);
   }
 
   toggleAmbientLoop(): void {
     this.ambientLoop.update((v) => !v);
-    const {osd} = this.t();
+    const {osd} = this.copy;
     this.showOsd(osd.motion, this.ambientLoop() ? osd.on : osd.off, 1100);
     this.sfx.playDialClick(this.muted());
     this.pulseAudio(0.35, 140);

@@ -169,8 +169,6 @@ app.use(
 const angularApp = new AngularNodeAppEngine({allowedHosts});
 
 app.use((req, res, next) => {
-  // Pages differ by language, so shared caches must keep them apart.
-  res.setHeader('Vary', 'Accept-Language, Cookie');
   res.setHeader('Cache-Control', 'no-cache');
   angularApp
     .handle(req, {origin: siteOrigin(req)})

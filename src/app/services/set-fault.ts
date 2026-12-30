@@ -35,7 +35,7 @@ export class SetFault {
 
     if (this.slipping()) {
       this.recover();
-      this.state.showOsd(this.state.t().osd.fixed, '', 1100);
+      this.state.showOsd(this.state.copy.osd.fixed, '', 1100);
       return;
     }
     // Three hard knocks in a row are more than a healthy set can take.
@@ -47,7 +47,7 @@ export class SetFault {
   private slip(): void {
     this.recent = [];
     if (!this.state.poweredOn() || this.state.reducedMotion()) return;
-    const {osd} = this.state.t();
+    const {osd} = this.state.copy;
     this.slipping.set(true);
     this.sfx.playChannelStatic(this.state.muted());
     this.state.showOsd(osd.knock, osd.knockWhere, 4000);
