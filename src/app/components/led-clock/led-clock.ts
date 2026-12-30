@@ -8,6 +8,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import {CrtState} from '../../services/crt-state';
 
 const DIGIT_MAP: Record<string, string[]> = {
   '0': ['01110', '10001', '10011', '10101', '11001', '10001', '01110'],
@@ -26,62 +27,27 @@ const DIGIT_MAP: Record<string, string[]> = {
   selector: 'app-led-clock',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <button
-      type="button"
-      (click)="toggleFormat()"
-      class="group relative flex items-center gap-2 rounded-full border border-[#3a2622] bg-[#0e0c0d] px-4 py-2 shadow-[0_14px_30px_rgba(0,0,0,0.65),inset_0_2px_8px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.08)] ring-2 ring-[#6a261e]/80 transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-[#ffd166]"
-      [attr.aria-label]="'Studio clock showing ' + ariaTime() + '. Activate to toggle 12 or 24 hour format.'"
-      [title]="'Toggle 12H / 24H (' + (use24Hour() ? '24H' : '12H') + ')'"
-    >
-      <span class="flex items-center gap-1.5" aria-hidden="true">
-        @for (digit of leftDigits(); track $index) {
-          <span class="grid grid-cols-5 gap-[2px]">
-            @for (bit of digit; track $index) {
-              <span
-                class="h-[3.5px] w-[3.5px] rounded-full transition-opacity duration-150"
-                [class]="bit === '1'
-                  ? 'bg-[#ffd166] shadow-[0_0_5px_rgba(255,209,102,0.9)]'
-                  : 'bg-white/[0.045]'"
-              ></span>
-            }
-          </span>
-        }
-      </span>
-
-      <span class="flex flex-col gap-1.5 px-0.5" aria-hidden="true">
-        <span
-          class="h-[4px] w-[4px] rounded-full transition-opacity duration-200"
-          [class]="colonOn()
-            ? 'bg-[#ffd166] shadow-[0_0_5px_rgba(255,209,102,0.9)] opacity-100'
-            : 'bg-white/[0.06] opacity-60'"
-        ></span>
-        <span
-          class="h-[4px] w-[4px] rounded-full transition-opacity duration-200"
-          [class]="colonOn()
-            ? 'bg-[#ffd166] shadow-[0_0_5px_rgba(255,209,102,0.9)] opacity-100'
-            : 'bg-white/[0.06] opacity-60'"
-        ></span>
-      </span>
-
-      <span class="flex items-center gap-1.5" aria-hidden="true">
-        @for (digit of rightDigits(); track $index) {
-          <span class="grid grid-cols-5 gap-[2px]">
-            @for (bit of digit; track $index) {
-              <span
-                class="h-[3.5px] w-[3.5px] rounded-full transition-opacity duration-150"
-                [class]="bit === '1'
-                  ? 'bg-[#ffd166] shadow-[0_0_5px_rgba(255,209,102,0.9)]'
-                  : 'bg-white/[0.045]'"
-              ></span>
-            }
-          </span>
-        }
-      </span>
+    <button type="button" (click)="toggleFormat()" [attr.aria-label]="ariaTime() + '. ' + state.t().tv.clock">
+      @for (digit of leftDigits(); track $index) {
+        <span class="digit">@for (bit of digit; track $index) {<i [class.on]="bit === '1'"></i>}</span>
+      }
+      <span class="colon"><i [class.on]="colonOn()"></i><i [class.on]="colonOn()"></i></span>
+      @for (digit of rightDigits(); track $index) {
+        <span class="digit">@for (bit of digit; track $index) {<i [class.on]="bit === '1'"></i>}</span>
+      }
     </button>
+  `,
+  styles: `
+    button { display: flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 99px; background: #0b0b0a; box-shadow: 0 0 0 4px #2c302c, 0 10px 14px rgb(0 0 0 / 0.55); }
+    .digit { display: grid; grid-template-columns: repeat(5, 4px); gap: 1.5px; }
+    .colon { display: grid; gap: 8px; }
+    i { width: 4px; height: 4px; border-radius: 50%; background: #1f1f1b; }
+    i.on { background: #f3dc8f; }
   `,
 })
 export class LedClock implements OnDestroy {
   private readonly platformId = inject(PLATFORM_ID);
+  readonly state = inject(CrtState);
   private intervalId: ReturnType<typeof setInterval> | null = null;
 
   readonly now = signal<Date>(new Date(2026, 11, 29, 20, 42, 0));
