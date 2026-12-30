@@ -84,7 +84,7 @@ import {ProjectStill} from '../project-still/project-still';
     .viewer app-project-still.shown { z-index: 1; clip-path: inset(0); }
 
     .cover { height: 62cqh; }
-    .body { display: grid; justify-items: start; padding: 2rem clamp(1.5rem, 5cqw, 3.75rem) clamp(2.5rem, 6cqw, 4rem); }
+    .body { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; padding: 2rem clamp(1.5rem, 5cqw, 3.75rem) clamp(2.5rem, 6cqw, 4rem); }
     .body h1 { margin: 0.25rem 0 0.75rem; font-size: clamp(3.25rem, 13cqw, 8.5rem); font-stretch: 115%; line-height: 0.86; }
     .summary { max-width: 40ch; font-size: clamp(1.1875rem, 2.4cqw, 1.625rem); font-weight: 500; line-height: 1.35; text-wrap: pretty; }
     .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem clamp(2rem, 6cqw, 5rem); width: 100%; margin: clamp(2.5rem, 6cqw, 4.5rem) 0; }
@@ -107,6 +107,7 @@ import {ProjectStill} from '../project-still/project-still';
       li .display { font-size: 2.5rem; }
       .thumb { display: block; aspect-ratio: 4 / 3; margin-bottom: 0.75rem; }
       .cover { height: 46cqh; }
+      .body h1 { font-size: 19cqw; font-stretch: 78%; }
       .columns { grid-template-columns: 1fr; }
     }
   `,
