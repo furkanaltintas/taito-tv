@@ -61,6 +61,14 @@ vec3 grille(float x) {
   return k < 0.5 ? vec3(1.0, 0.0, 0.0) : k < 1.5 ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0);
 }
 
+/** The corners sit further from the gun and the glass is thicker there. */
+float vignette(vec2 p) {
+  float corner = smoothstep(0.62, 1.42, length(p * vec2(0.98, 1.0)));
+  vec2 edge = abs(p) / vec2(0.996 - 0.022 * p.y * p.y, 0.988 - 0.036 * p.x * p.x);
+  float rim = smoothstep(0.965, 1.0, max(edge.x, edge.y));
+  return corner * 0.34 + rim * 0.30;
+}
+
 void main() {
   vec2 p = uv * 2.0 - 1.0;
   vec3 n = glassNormal(p);
@@ -84,7 +92,7 @@ void main() {
   vec3 smoke = vec3(0.0392, 0.0392, 0.0471) + vec3(0.024, 0.026, 0.030) * depth;
   float off = 1.0 - power;
 
-  float dark = scanline(uv.y * size.y);
+  float dark = 1.0 - (1.0 - scanline(uv.y * size.y)) * (1.0 - vignette(p));
   vec3 stripes = grille(uv.x * size.x * ratio) * 0.045 * step(0.5, lines);
   vec3 sum = light + stripes * power + smoke * off;
   float alpha = max(max(off, dark), max(sum.r, max(sum.g, sum.b)));
