@@ -90,7 +90,7 @@ export class App {
   }
 
   handlePointerMove(event: PointerEvent): void {
-    if (!isPlatformBrowser(this.platformId) || this.state.reducedMotion() || this.state.gameOn() || this.pointerFramePending) {
+    if (!isPlatformBrowser(this.platformId) || this.state.reducedMotion() || this.state.gameOn() || this.remote.held() || this.pointerFramePending) {
       return;
     }
     this.pointerFramePending = true;

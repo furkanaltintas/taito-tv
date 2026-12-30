@@ -78,7 +78,7 @@ const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit,
     /* A box of moulded plastic: a waisted front, four sides and a shadow that spreads as it is lifted. */
     .face { inset: 0; display: flex; flex-direction: column; gap: 20px; padding: 20px 17px 14px; transform: translateZ(12px); border-radius: 18px 18px 26px 26px; color: var(--plate-text); background: radial-gradient(rgb(255 255 255 / 0.05) 0.6px, transparent 0.8px) 0 0 / 3px 3px, linear-gradient(100deg, #4b4945, #35332f 22%, #2c2a27 78%, #232120); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), inset 2px 2px 2px rgb(255 255 255 / 0.13), inset -3px -4px 6px rgb(0 0 0 / 0.4); }
     .back { inset: 0; transform: translateZ(-12px); border-radius: 18px 18px 26px 26px; background: #191816; }
-    .shadow { inset: 10px 4px -6px; transform: translate3d(8px, 14px, -40px); border-radius: 30px; background: rgb(0 0 0 / 0.55); filter: blur(16px); transition: transform 300ms var(--ease-out), opacity 300ms; }
+    .shadow { inset: 10px 4px -6px; transform: translate3d(8px, 14px, -40px); border-radius: 30px; box-shadow: 0 0 34px 12px rgb(0 0 0 / 0.6); background: rgb(0 0 0 / 0.5); transition: transform 300ms var(--ease-out), opacity 300ms; }
     .held .shadow { transform: translate3d(26px, 44px, -90px); opacity: 0.75; }
     .edge { background: linear-gradient(#3c3a36, #1f1d1b); }
     .left, .right { top: 14px; bottom: 20px; width: var(--deep); }
@@ -89,6 +89,11 @@ const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit,
     .bottom { bottom: -12px; transform: rotateX(-90deg); }
     /* The infrared eye, which blinks with every press. */
     .top i { position: absolute; inset: 6px 48px; border-radius: 4px; background: #3a0d08; }
+
+    /* Lying still it is one flat sheet: seven layers in space would slow every frame of the picture behind it. */
+    :host(:not(.held)) .body { transform-style: flat; }
+    :host(:not(.held)) .body > :not(.face, .pick) { display: none; }
+    :host(:not(.held)) .face { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), inset 2px 2px 2px rgb(255 255 255 / 0.13), -5px 3px 0 #1c1a18, -9px 12px 22px rgb(0 0 0 / 0.65); }
 
     .row, .keys, .rockers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; justify-items: center; }
     .keys { row-gap: 25px; padding-bottom: 12px; }
