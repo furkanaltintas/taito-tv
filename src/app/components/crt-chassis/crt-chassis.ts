@@ -8,6 +8,7 @@ import {SoundFx} from '../../services/sound-fx';
 import {TapeWind} from '../../services/tape-wind';
 import {Antenna} from '../antenna/antenna';
 import {ChannelNight} from '../channel-night/channel-night';
+import {CrtGlass} from '../crt-glass/crt-glass';
 import {CrtHelp} from '../crt-help/crt-help';
 import {CrtOverlay} from '../crt-overlay/crt-overlay';
 import {CrtRemote} from '../crt-remote/crt-remote';
@@ -16,7 +17,7 @@ import {LedClock} from '../led-clock/led-clock';
 
 @Component({
   selector: 'app-crt-chassis',
-  imports: [Antenna, ChannelNight, CrtHelp, CrtOverlay, CrtRemote, CrtTestCard, LedClock],
+  imports: [Antenna, ChannelNight, CrtGlass, CrtHelp, CrtOverlay, CrtRemote, CrtTestCard, LedClock],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {'(document:visibilitychange)': 'watched.set(!document.hidden)'},
   template: `
@@ -65,6 +66,7 @@ import {LedClock} from '../led-clock/led-clock';
               <span>{{ state.copy.tv.offHint }}</span>
             </button>
           }
+          <app-crt-glass />
           <svg class="bezel" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
             <path fill-rule="evenodd" d="M-.1-.1H1.1V1.1H-.1ZM.04 .024 Q.5 -.012 .96 .024 Q.984 .026 .987 .06 Q1.009 .5 .987 .94 Q.984 .974 .96 .976 Q.5 1.012 .04 .976 Q.016 .974 .013 .94 Q-.009 .5 .013 .06 Q.016 .026 .04 .024Z" />
             <path class="lip" d="M.04 .024 Q.5 -.012 .96 .024 Q.984 .026 .987 .06 Q1.009 .5 .987 .94 Q.984 .974 .96 .976 Q.5 1.012 .04 .976 Q.016 .974 .013 .94 Q-.009 .5 .013 .06 Q.016 .026 .04 .024Z" />
@@ -158,7 +160,7 @@ import {LedClock} from '../led-clock/led-clock';
     }
     .well::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 3px 10px #000; pointer-events: none; }
     .well.lit { --rim: color-mix(in oklab, var(--light) 26%, var(--recess)); }
-    .tube { position: relative; isolation: isolate; container: tube / size; height: 100%; background: #070606; cursor: auto; }
+    .tube { position: relative; isolation: isolate; container: tube / size; height: 100%; background: #0a0a0c; cursor: auto; }
     /* The barrel shape is laid over the picture: cutting the picture itself would cost a mask on every frame. */
     .bezel { position: absolute; inset: 0; z-index: 21; width: 100%; height: 100%; pointer-events: none; }
     .bezel path { fill: var(--rim); transition: fill 500ms; }
@@ -170,6 +172,7 @@ import {LedClock} from '../led-clock/led-clock';
     .screen { height: 100%; overflow-y: auto; overscroll-behavior: contain; background: var(--screen); outline: none; scrollbar-width: none; }
     .screen::-webkit-scrollbar { display: none; }
 
+    .standby > * { position: relative; z-index: 21; }
     .standby { display: grid; place-content: center; justify-items: center; gap: 20px; width: 100%; height: 100%; color: var(--plate-muted); }
     .standby i { width: 14px; height: 14px; border-radius: 50%; background: var(--ember); transition: scale 200ms var(--ease-dial); }
     .standby:hover i { scale: 1.8; }

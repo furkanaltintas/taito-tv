@@ -23,7 +23,6 @@ import {TapeWind} from '../../services/tape-wind';
   host: {'aria-hidden': 'true'},
   template: `
     <div class="layer scan" [class]="'scan-' + mode()"></div>
-    <div class="layer shine" [style.transform]="sheenTransform()"></div>
     <p class="osd" [class.visible]="state.osdVisible()">
       <b>{{ state.osdText() }}</b><span>{{ state.osdSubtext() }}</span>
     </p>
@@ -39,8 +38,6 @@ import {TapeWind} from '../../services/tape-wind';
     :host, .layer { position: absolute; inset: 0; pointer-events: none; }
     :host { z-index: 20; overflow: hidden; }
 
-    /* The lamp across the room, reflected in the top of the glass. */
-    .shine { inset: -8% -4%; background: linear-gradient(168deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.04) 19%, transparent 19.4%); transition: transform 300ms ease-out; }
 
     .osd { position: absolute; top: clamp(1.5rem, 5cqw, 3.5rem); right: clamp(1.5rem, 5cqw, 3.75rem); display: grid; justify-items: end; padding: 0.5rem 0.75rem; background: var(--screen); color: var(--on-screen); opacity: 0; transition: opacity 180ms; }
     .osd b { font-family: var(--font-display); font-weight: 850; font-stretch: 130%; font-size: clamp(1.5rem, 4cqw, 2.5rem); line-height: 1; }
@@ -73,15 +70,6 @@ export class CrtOverlay implements OnDestroy {
 
   readonly mode = input.required<DisplayMode>();
   readonly switching = input<boolean>(false);
-
-  readonly sheenTransform = computed(() => {
-    if (this.state.reducedMotion()) {
-      return 'translate3d(0, 0, 0)';
-    }
-    const x = (this.state.pointerX() * -18).toFixed(1);
-    const y = (this.state.pointerY() * -8).toFixed(1);
-    return `translate3d(${x}px, ${y}px, 0)`;
-  });
 
   private rafId: number | null = null;
 
