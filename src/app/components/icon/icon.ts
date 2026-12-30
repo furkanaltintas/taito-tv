@@ -8,7 +8,7 @@ const PATHS = {
   copy: 'M9 9h10v10H9zM15 9V5H5v10h4',
   eject: 'M6 14l6-7 6 7zM6 18h12',
   forward: 'M4 6l8 6-8 6zM12 6l8 6-8 6z',
-  help: 'M9 9a3 3 0 1 1 4.2 2.8c-.8.4-1.2 1-1.2 2.2M12 17.5v.01',
+  help: 'M8 8.500a4 4 0 1 1 5.6 3.650C12.5 12.7 12 13.4 12 15M12 17.500v2.2',
   lamp: 'M9 4h6l4 9H5zM12 13v6M8 20h8',
   next: 'M6 6l8 6-8 6zM17 6v12',
   pause: 'M9 6v12M15 6v12',
