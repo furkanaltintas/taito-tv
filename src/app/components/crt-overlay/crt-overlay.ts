@@ -14,6 +14,7 @@ import {
 import {DisplayMode} from '../../data/channels';
 import {CrtState} from '../../services/crt-state';
 import {Reception} from '../../services/reception';
+import {TapeWind} from '../../services/tape-wind';
 
 @Component({
   selector: 'app-crt-overlay',
@@ -25,7 +26,10 @@ import {Reception} from '../../services/reception';
     <p class="osd" [class.visible]="state.osdVisible()">
       <b>{{ state.osdText() }}</b><span>{{ state.osdSubtext() }}</span>
     </p>
-    <canvas #staticCanvas class="layer noise" [style.opacity]="switching() ? 1 : reception.snow()"></canvas>
+    <canvas #staticCanvas class="layer noise" [style.opacity]="switching() ? 1 : grain()"></canvas>
+    @if (wind.direction(); as direction) {
+      <div class="layer bands" [class.back]="direction < 0"><i></i><i></i><i></i></div>
+    }
   `,
   styles: `
     :host, .layer { position: absolute; inset: 0; pointer-events: none; }
@@ -40,10 +44,20 @@ import {Reception} from '../../services/reception';
 
     .noise { width: 100%; height: 100%; image-rendering: pixelated; opacity: 0; transition: opacity 120ms; }
     .visible { opacity: 1; }
+
+    /* Tracking noise: torn white bars that run across the picture while the tape is wound. */
+    .bands i { position: absolute; inset: 0 -4% auto; height: 9%; background: repeating-linear-gradient(transparent 0 3px, rgb(255 255 255 / 0.5) 3px 4px, transparent 4px 7px), repeating-linear-gradient(94deg, rgb(255 255 255 / 0.34) 0 13px, transparent 13px 31px, rgb(255 255 255 / 0.2) 31px 36px, transparent 36px 67px); mask: linear-gradient(transparent, #000 35% 70%, transparent); animation: band 900ms linear infinite; }
+    .bands i:nth-child(2) { height: 5%; animation-duration: 640ms; animation-delay: -300ms; }
+    .bands i:nth-child(3) { height: 13%; animation-duration: 1300ms; animation-delay: -800ms; }
+    .back i { animation-direction: reverse; }
+    @keyframes band { from { top: 104%; } to { top: -16%; } }
   `,
 })
 export class CrtOverlay implements OnDestroy {
   readonly reception = inject(Reception);
+  readonly wind = inject(TapeWind);
+  /** Snow from the antenna, or the light noise of a tape at speed. */
+  readonly grain = computed(() => Math.max(this.reception.snow(), this.wind.direction() ? 0.13 : 0));
   private readonly platformId = inject(PLATFORM_ID);
   readonly state = inject(CrtState);
   private readonly staticCanvas = viewChild<ElementRef<HTMLCanvasElement>>('staticCanvas');
@@ -64,7 +78,7 @@ export class CrtOverlay implements OnDestroy {
 
   constructor() {
     effect(() => {
-      const noisy = this.switching() || this.reception.snow() > 0;
+      const noisy = this.switching() || this.grain() > 0;
       const moving = this.state.ambientLoop() && !this.state.reducedMotion();
       if (!isPlatformBrowser(this.platformId)) {
         return;

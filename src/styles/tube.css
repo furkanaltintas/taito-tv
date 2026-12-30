@@ -34,7 +34,12 @@
 }
 .degauss { animation: degauss 600ms ease-out; }
 
-@keyframes reel { to { rotate: 360deg; } }
+/* A wound tape never sits quite straight on the heads. */
+@keyframes winding {
+  0%, 100% { transform: translateX(-1.5px) skewX(-0.25deg); }
+  50% { transform: translateX(2px) skewX(0.3deg); }
+}
+.winding { animation: winding 110ms steps(2) infinite; }
 
 /* Every channel fills the tube and scales with it, not with the window. */
 .channel { min-height: 100%; background: var(--screen); color: var(--on-screen); --focus: var(--on-screen); padding: clamp(2rem, 5cqw, 3.75rem) clamp(1.5rem, 5cqw, 3.75rem); }

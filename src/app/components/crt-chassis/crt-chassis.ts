@@ -1,6 +1,7 @@
 import {ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, untracked, viewChild} from '@angular/core';
 import {CrtState} from '../../services/crt-state';
 import {Reception} from '../../services/reception';
+import {TapeWind} from '../../services/tape-wind';
 import {Antenna} from '../antenna/antenna';
 import {ChannelNight} from '../channel-night/channel-night';
 import {CrtHelp} from '../crt-help/crt-help';
@@ -32,7 +33,7 @@ import {LedClock} from '../led-clock/led-clock';
               [class.tube-on]="state.powerTransition() !== 'off'"
               [class.tube-off]="state.powerTransition() === 'off'"
             >
-              <div class="h-full" [class.degauss]="state.degaussing()">
+              <div class="h-full" [class.degauss]="state.degaussing()" [class.winding]="wind.direction()">
                 <main
                   #screen
                   id="screen"
@@ -195,6 +196,7 @@ import {LedClock} from '../led-clock/led-clock';
 export class CrtChassis {
   readonly state = inject(CrtState);
   readonly reception = inject(Reception);
+  readonly wind = inject(TapeWind);
   private readonly screen = viewChild<ElementRef<HTMLElement>>('screen');
   private wheelReady = true;
 
