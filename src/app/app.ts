@@ -4,6 +4,7 @@ import {NavigationEnd, Router, RouterLink} from '@angular/router';
 import {filter} from 'rxjs';
 import {CHANNELS} from './data/channels';
 import {CrtState} from './services/crt-state';
+import {Reception} from './services/reception';
 import {ChannelAbout} from './components/channel-about/channel-about';
 import {ChannelContact} from './components/channel-contact/channel-contact';
 import {ChannelLost} from './components/channel-lost/channel-lost';
@@ -46,9 +47,10 @@ export class App {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly router = inject(Router);
   readonly state = inject(CrtState);
+  private readonly reception = inject(Reception);
 
   /** Colour of the picture, which the bezel and the room pick up. */
-  readonly ground = computed(() => (this.state.lost() ? 'ink' : this.state.activeChannel().ground));
+  readonly ground = computed(() => (this.state.lost() || this.reception.hiddenStation() ? 'ink' : this.state.activeChannel().ground));
   readonly light = computed(() => (this.state.poweredOn() ? this.ground() : 'off'));
 
   readonly posterParallax = computed(() => {

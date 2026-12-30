@@ -1,6 +1,8 @@
-import {ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, viewChild} from '@angular/core';
+import {ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, untracked, viewChild} from '@angular/core';
 import {CrtState} from '../../services/crt-state';
+import {Reception} from '../../services/reception';
 import {Antenna} from '../antenna/antenna';
+import {ChannelNight} from '../channel-night/channel-night';
 import {CrtHelp} from '../crt-help/crt-help';
 import {CrtOverlay} from '../crt-overlay/crt-overlay';
 import {CrtTestCard} from '../crt-test-card/crt-test-card';
@@ -8,7 +10,7 @@ import {LedClock} from '../led-clock/led-clock';
 
 @Component({
   selector: 'app-crt-chassis',
-  imports: [Antenna, CrtHelp, CrtOverlay, CrtTestCard, LedClock],
+  imports: [Antenna, ChannelNight, CrtHelp, CrtOverlay, CrtTestCard, LedClock],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <svg width="0" height="0" class="absolute" aria-hidden="true">
@@ -41,6 +43,8 @@ import {LedClock} from '../led-clock/led-clock';
                 >
                   @if (state.testCardActive()) {
                     <app-crt-test-card />
+                  } @else if (reception.hiddenStation()) {
+                    <app-channel-night />
                   } @else {
                     <ng-content />
                   }
@@ -190,6 +194,7 @@ import {LedClock} from '../led-clock/led-clock';
 })
 export class CrtChassis {
   readonly state = inject(CrtState);
+  readonly reception = inject(Reception);
   private readonly screen = viewChild<ElementRef<HTMLElement>>('screen');
   private wheelReady = true;
 
@@ -199,6 +204,11 @@ export class CrtChassis {
   readonly pictureLabel = computed(() => this.state.t().tv.pictureModes[this.state.displayMode()]);
 
   constructor() {
+    effect(() => {
+      if (!this.reception.hiddenStation()) return;
+      untracked(() => this.state.showOsd('CH 88', '', 1800));
+      this.state.announcement.set(this.state.t().night.title);
+    });
     // A new page starts at the top, and focus follows if the link that led here is gone.
     effect(() => {
       this.state.activeChannelId();

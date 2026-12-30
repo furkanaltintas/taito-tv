@@ -127,6 +127,10 @@ const en = {
     openEmail: 'Open it as an email',
     subject: 'New project',
   },
+  night: {
+    title: 'Nothing left to broadcast',
+    body: 'You found channel 88. It is on no list, and it goes away when you straighten the antenna.',
+  },
   lost: {
     title: 'Nothing on this frequency',
     body: 'The page may have moved, or the address has a typo.',
@@ -269,6 +273,10 @@ const tr: Copy = {
     errNetwork: 'Mesaj gönderilemedi. Bağlantını kontrol edip yeniden dene.',
     openEmail: 'E-posta olarak aç',
     subject: 'Yeni proje',
+  },
+  night: {
+    title: 'Bu gecelik yayın bitti',
+    body: 'Kanal 88’i buldun. Hiçbir listede yok, anteni düzeltince de kaybolur.',
   },
   lost: {
     title: 'Bu frekansta yayın yok',
