@@ -2,7 +2,7 @@ import {isPlatformBrowser} from '@angular/common';
 import {Injectable, PLATFORM_ID, computed, inject, signal} from '@angular/core';
 import {Router} from '@angular/router';
 import {COPY, Copy} from '../data/copy';
-import {PROJECTS} from '../data/projects';
+import {TAPES} from '../data/projects';
 import {CHANNELS, ChannelId, ChannelMeta, DISPLAY_MODES, DisplayMode} from '../data/channels';
 import {Language} from './language';
 import {PageMeta} from './page-meta';
@@ -151,7 +151,7 @@ export class CrtState {
     const path = url.split(/[?#]/)[0];
     const [section, slug, ...rest] = path.split('/').filter(Boolean);
     const channel = CHANNELS.find((ch) => ch.route === `/${section ?? ''}`);
-    const project = slug ? PROJECTS.find((item) => item.id === slug) : null;
+    const project = slug ? TAPES.find((item) => item.id === slug) : null;
     const found = !!channel && rest.length === 0 && (!slug || (channel.id === 'work' && !!project));
     const channelId = found ? channel.id : this.activeChannelId();
     const changed = found === this.lost() || channelId !== this.activeChannelId();
@@ -186,7 +186,7 @@ export class CrtState {
     if (id === this.tapeId()) return;
     this.tapeId.set(id);
     if (this.activeChannelId() !== 'work' || this.lost()) return;
-    const project = PROJECTS.find((item) => item.id === id);
+    const project = TAPES.find((item) => item.id === id);
     if (project) {
       this.showOsd(this.t().osd.play, project.title, 1600);
       this.pulseAudio(0.8, 260);
@@ -215,13 +215,13 @@ export class CrtState {
   private pageTitle(): string {
     const t = this.t();
     if (this.lost()) return t.seo.lost[0];
-    const project = PROJECTS.find((item) => item.id === this.projectId());
+    const project = TAPES.find((item) => item.id === this.projectId());
     return project ? project.title : t.seo[this.activeChannelId()][0];
   }
 
   private updateMeta(): void {
     const page = this.lost() ? 'lost' : this.activeChannelId();
-    const project = PROJECTS.find((item) => item.id === this.projectId());
+    const project = TAPES.find((item) => item.id === this.projectId());
     const title = this.pageTitle();
     this.pageMeta.update({
       title: page === 'home' ? title : `${title} | Taito`,

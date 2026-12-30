@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, ElementRef, OnDestroy, afterNextRender, effect, inject, signal, untracked, viewChild} from '@angular/core';
-import {PROJECTS, Project} from '../../data/projects';
+import {TAPES, Tape} from '../../data/projects';
 import {CrtState} from '../../services/crt-state';
 import {SoundFx} from '../../services/sound-fx';
 import {ProjectStill} from '../project-still/project-still';
@@ -110,7 +110,7 @@ export class TapeScene implements OnDestroy {
   private readonly fade = viewChild.required<ElementRef<HTMLElement>>('fade');
   private readonly shade = viewChild.required<ElementRef<HTMLElement>>('shade');
 
-  readonly carried = signal<Project | null>(null);
+  readonly carried = signal<Tape | null>(null);
   private ready = false;
   private running: Animation[] = [];
   /** Changes whenever a scene is overtaken, so the old one stops at its next step. */
@@ -202,7 +202,7 @@ export class TapeScene implements OnDestroy {
 
   /** Draws the cassette over the slot and waits for its still, so the label never pops in. */
   private async pickUp(id: string, slot: DOMRect, take: number): Promise<boolean> {
-    this.carried.set(PROJECTS.find((project) => project.id === id) ?? null);
+    this.carried.set(TAPES.find((project) => project.id === id) ?? null);
     const el = this.cassette().nativeElement;
     el.style.setProperty('--w', `${slot.width}px`);
     el.style.setProperty('--d', `${slot.height}px`);

@@ -2,15 +2,20 @@ import {Lang} from './copy';
 
 type Localized<T = string> = Record<Lang, T>;
 
-export interface Project {
+/** Anything that fits in the deck. */
+export interface Tape {
   id: string;
   title: string;
   year: string;
-  /** Base name in /images. Projects without one draw their own still. */
+  /** Base name in /images, or the drawing that stands in for a photograph. */
   still: string | null;
+  drawing?: 'record' | 'court';
   kind: Localized;
   alt: Localized;
   summary: Localized;
+}
+
+export interface Project extends Tape {
   question: Localized;
   answer: Localized;
   parts: Localized<string[]>;
@@ -131,6 +136,7 @@ export const PROJECTS: readonly Project[] = [
     title: 'Kuro',
     year: '2024',
     still: null,
+    drawing: 'record',
     kind: {en: 'Listening room', tr: 'Dinleme odası'},
     alt: {
       en: 'Drawing of a record with a glowing centre label',
@@ -154,3 +160,23 @@ export const PROJECTS: readonly Project[] = [
     },
   },
 ];
+
+/** The last tape on the shelf is not a project: it plays you. */
+export const GAME: Tape = {
+  id: 'nokta',
+  title: 'Nokta',
+  year: '2026',
+  still: null,
+  drawing: 'court',
+  kind: {en: 'Game for one', tr: 'Tek kişilik oyun'},
+  alt: {
+    en: 'Drawing of two paddles and an orange ball between them',
+    tr: 'İki raket ve aralarında turuncu bir top çizimi',
+  },
+  summary: {
+    en: 'A paddle game against the television. The ball is the dot.',
+    tr: 'Televizyona karşı bir raket oyunu. Top, logodaki nokta.',
+  },
+};
+
+export const TAPES: readonly Tape[] = [...PROJECTS, GAME];

@@ -1,5 +1,6 @@
 import {isPlatformBrowser} from '@angular/common';
 import {Injectable, PLATFORM_ID, inject, signal} from '@angular/core';
+import {GAME} from '../data/projects';
 import {CrtState} from './crt-state';
 import {Reception} from './reception';
 import {SoundFx} from './sound-fx';
@@ -69,7 +70,7 @@ export class SetFault {
     }, delay);
   }
 
-  /** Never while somebody is typing, winding, tuning or reading the help. */
+  /** Never while somebody is playing, typing, winding, tuning or reading the help. */
   private idle(): boolean {
     const {state} = this;
     const typing = /^(input|textarea|select)$/i.test(document.activeElement?.tagName ?? '');
@@ -81,6 +82,7 @@ export class SetFault {
       !state.helpOpen() &&
       !state.testCardActive() &&
       !state.deckOpen() &&
+      state.tapeId() !== GAME.id &&
       !this.wind.direction() &&
       this.reception.angle() === 0
     );

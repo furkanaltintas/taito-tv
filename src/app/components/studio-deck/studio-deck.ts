@@ -1,7 +1,7 @@
 import {isPlatformBrowser} from '@angular/common';
 import {ChangeDetectionStrategy, Component, OnDestroy, PLATFORM_ID, computed, effect, inject, signal} from '@angular/core';
 import {RouterLink} from '@angular/router';
-import {PROJECTS} from '../../data/projects';
+import {TAPES} from '../../data/projects';
 import {CrtState} from '../../services/crt-state';
 import {TapeWind} from '../../services/tape-wind';
 import {Icon} from '../icon/icon';
@@ -130,9 +130,9 @@ import {WindKey} from './wind-key';
 export class StudioDeck implements OnDestroy {
   readonly state = inject(CrtState);
   readonly wind = inject(TapeWind);
-  readonly first = PROJECTS[0];
+  readonly first = TAPES[0];
 
-  readonly tape = computed(() => PROJECTS.find((project) => project.id === this.state.tapeId()) ?? null);
+  readonly tape = computed(() => TAPES.find((project) => project.id === this.state.tapeId()) ?? null);
   /** The buttons follow the request, so pressing next twice quickly moves two tapes on. */
   readonly target = computed(() => this.state.projectId());
   readonly spinning = computed(
@@ -185,7 +185,7 @@ export class StudioDeck implements OnDestroy {
   }
 
   neighbour(step: 1 | -1) {
-    const index = PROJECTS.findIndex((project) => project.id === this.state.projectId());
-    return PROJECTS[(index + step + PROJECTS.length) % PROJECTS.length];
+    const index = TAPES.findIndex((project) => project.id === this.state.projectId());
+    return TAPES[(index + step + TAPES.length) % TAPES.length];
   }
 }

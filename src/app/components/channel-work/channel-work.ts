@@ -1,16 +1,19 @@
 import {ChangeDetectionStrategy, Component, computed, inject, signal} from '@angular/core';
 import {RouterLink} from '@angular/router';
-import {PROJECTS} from '../../data/projects';
+import {GAME, PROJECTS, TAPES} from '../../data/projects';
 import {CrtState} from '../../services/crt-state';
+import {DotGame} from '../dot-game/dot-game';
 import {Icon} from '../icon/icon';
 import {ProjectStill} from '../project-still/project-still';
 
 @Component({
   selector: 'app-channel-work',
-  imports: [Icon, ProjectStill, RouterLink],
+  imports: [DotGame, Icon, ProjectStill, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (project(); as item) {
+    @if (state.tapeId() === gameId) {
+      <app-dot-game />
+    } @else if (project(); as item) {
       <article class="tape" data-ground="ink">
         <app-project-still class="cover" [project]="item" [eager]="true" sizes="(min-width: 1024px) 1000px, 100vw" />
         <div class="body">
@@ -42,7 +45,7 @@ import {ProjectStill} from '../project-still/project-still';
           <h1 class="sr-only">{{ state.t().work.title }}</h1>
           <p class="note soft">{{ state.t().work.note }}</p>
           <ul>
-            @for (item of projects; track item.id; let i = $index) {
+            @for (item of tapes; track item.id; let i = $index) {
               <li>
                 <a
                   [routerLink]="['/work', item.id]"
@@ -59,7 +62,7 @@ import {ProjectStill} from '../project-still/project-still';
           </ul>
         </div>
         <div class="viewer" aria-hidden="true">
-          @for (item of projects; track item.id; let i = $index) {
+          @for (item of tapes; track item.id; let i = $index) {
             <app-project-still [class.shown]="shown() === i" [project]="item" [eager]="i === 0" sizes="(min-width: 1024px) 560px, 50vw" />
           }
         </div>
@@ -70,11 +73,11 @@ import {ProjectStill} from '../project-still/project-still';
     :host { display: block; min-height: 100%; }
     .shelf, .tape { background: var(--screen); color: var(--on-screen); --focus: var(--bone); }
 
-    .shelf { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); height: 100cqh; min-height: 460px; }
+    .shelf { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); height: 100cqh; min-height: 500px; }
     .list { display: flex; flex-direction: column; justify-content: space-between; min-height: 0; padding: 5cqw 0 4cqw 5cqw; }
     .note { max-width: 36ch; padding-right: 2rem; }
-    li a { position: relative; display: grid; align-items: baseline; padding: 1.1cqh 2rem 1.1cqh 0; border-top: 1px solid #40372f; outline-offset: -3px; }
-    li .display { font-size: clamp(1.75rem, min(6.2cqw, 8.4cqh), 4.25rem); font-stretch: 70%; transition: font-stretch 320ms var(--ease-out), color 160ms; }
+    li a { position: relative; display: grid; align-items: baseline; padding: 0.8cqh 2rem 0.8cqh 0; border-top: 1px solid #40372f; outline-offset: -3px; }
+    li .display { font-size: clamp(1.75rem, min(6.2cqw, 6.9cqh), 4.25rem); font-stretch: 70%; transition: font-stretch 320ms var(--ease-out), color 160ms; }
     li .meta { font-size: 0.9375rem; }
     li a.shown .display { font-stretch: 125%; color: var(--ember); }
     .thumb { display: none; }
@@ -97,6 +100,10 @@ import {ProjectStill} from '../project-still/project-still';
     .next:hover b { font-stretch: 120%; color: var(--ember); }
     .next app-icon { font-size: 0.6em; }
 
+    /* Six tapes on a low screen: the titles matter more than the details. */
+    @container tube (min-width: 721px) and (max-height: 520px) {
+      li .meta { display: none; }
+    }
     @container tube (max-width: 720px) {
       .shelf { display: block; height: auto; }
       .viewer { display: none; }
@@ -114,10 +121,11 @@ import {ProjectStill} from '../project-still/project-still';
 })
 export class ChannelWork {
   readonly state = inject(CrtState);
-  readonly projects = PROJECTS;
+  readonly tapes = TAPES;
+  readonly gameId = GAME.id;
   readonly shown = signal(0);
 
   private readonly index = computed(() => PROJECTS.findIndex((item) => item.id === this.state.tapeId()));
   readonly project = computed(() => PROJECTS[this.index()] ?? null);
-  readonly next = computed(() => PROJECTS[(this.index() + 1) % PROJECTS.length]);
+  readonly next = computed(() => TAPES[(this.index() + 1) % TAPES.length]);
 }

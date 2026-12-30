@@ -1,11 +1,11 @@
 import {Routes} from '@angular/router';
-import {PROJECTS} from './data/projects';
+import {TAPES} from './data/projects';
 
 /** Pages without a component of their own: App draws the channel that matches the URL. */
 export const PAGE_PATHS = [
   '',
   'work',
-  ...PROJECTS.map((project) => `work/${project.id}`),
+  ...TAPES.map((project) => `work/${project.id}`),
   'about',
   'lab',
   'contact',

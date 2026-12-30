@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, input} from '@angular/core';
-import {Project} from '../../data/projects';
+import {Tape} from '../../data/projects';
 import {ProjectStill} from '../project-still/project-still';
 
 /** The long edge of a cassette: what you see of it once it sits in the deck. */
@@ -49,5 +49,5 @@ import {ProjectStill} from '../project-still/project-still';
   `,
 })
 export class TapeSpine {
-  readonly project = input.required<Project>();
+  readonly project = input.required<Tape>();
 }
