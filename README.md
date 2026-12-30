@@ -97,13 +97,14 @@ npm test -- --watch=false
 npm run lint
 ```
 
-No keys or accounts are needed. `.env.example` explains what to set before going live:
+No keys or accounts are needed to run the site. Before going live, set these environment variables on the server:
 
 | Variable | What it is for |
 |---|---|
-| `APP_URL` | The address of the site. If it is wrong, pages are not rendered on the server. |
+| `APP_URL` | The full address of the site, such as `https://example.com`. If it is wrong, pages are not rendered on the server. |
 | `NG_ALLOWED_HOSTS` | Additional domain names, separated by commas. |
-| `CONTACT_WEBHOOK_URL` | Where the contact form sends its messages. If it is empty, the form suggests email instead. |
+| `CONTACT_WEBHOOK_URL` | Where the contact form sends its messages as a JSON POST, such as Zapier, Make, n8n or your own endpoint. If it is empty, the form suggests email instead. |
+| `PORT` | The port of the server. The default is 4000. |
 
 ### Trying the phone remote
 
