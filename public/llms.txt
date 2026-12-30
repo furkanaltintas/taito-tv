@@ -1,16 +1,15 @@
-# TAITO — Creative Direction & Interactive Engineering
+# Taito
 
-> Independent creative director, motion designer, and interactive frontend engineer working between Tokyo and Zurich. Built as an interactive retro CRT broadcast studio where all navigation occurs inside the monitor screen.
+> Independent practice for design and front-end engineering, working between Tokyo and Zurich. The site is a working television: every page is a channel.
 
-## Channels
-- `/` (Channel 01 — Home): Broadcast index, live procedural signal reel, and studio overview.
-- `/work` (Channel 02 — Work): Selected case studies spanning interactive web systems, motion direction, hardware interfaces, and editorial publications.
-- `/about` (Channel 03 — About): Practice philosophy, recognition timeline, client roster, and technical capabilities.
-- `/lab` (Channel 04 — Lab): Real-time interactive oscilloscope and phosphor wave synthesizer running on HTML5 Canvas.
-- `/contact` (Channel 05 — Contact): Validated project inquiry console with direct email access.
-
-## Selected Works
-- Kinetik Sound Biennial (2026): Spatial identity, live projection system, and interactive schedule for an architectural sound festival.
-- Monolith Field Synth (2025): Hardware companion UI, audio visualizers, and product launch film for a portable aluminum synthesizer.
-- Nocturne Transit OS (2025): Night-mode wayfinding interface and motion specification for metropolitan rail displays in Tokyo.
-- Forma Type Foundry (2024): Editorial monograph direction and interactive specimen platform for a Swiss geometric typeface studio.
+## Pages
+- `/`: Introduction.
+- `/work`: Five self-initiated concept studies. They were not made for clients.
+- `/work/kinetik-biennial`: Identity, projections and live programme for a sound biennial.
+- `/work/monolith-synth`: Browser patch editor for a portable synthesizer.
+- `/work/nocturne-transit`: Departure boards for the last trains of the night.
+- `/work/forma-foundry`: Printed specimen and website for a type foundry.
+- `/work/kuro-radio`: A radio with one station and no feed.
+- `/about`: The practice and what it does.
+- `/lab`: A playable oscilloscope.
+- `/contact`: Project enquiries.
