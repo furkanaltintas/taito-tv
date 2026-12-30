@@ -135,6 +135,48 @@ export class SoundFx {
     osc.stop(now + 0.48);
   }
 
+  /** The loading motor: a low hum that speeds up, then lets go. */
+  playTapeMotor(muted: boolean, seconds: number): void {
+    const ctx = muted ? null : this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(58, now);
+    osc.frequency.linearRampToValueAtTime(92, now + seconds * 0.8);
+    osc.frequency.linearRampToValueAtTime(60, now + seconds);
+    filter.type = 'lowpass';
+    filter.frequency.value = 420;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.028, now + 0.12);
+    gain.gain.setValueAtTime(0.028, now + seconds * 0.85);
+    gain.gain.linearRampToValueAtTime(0.0001, now + seconds);
+    osc.connect(filter).connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + seconds + 0.02);
+  }
+
+  /** Plastic meeting metal: two short knocks. */
+  playTapeClunk(muted: boolean): void {
+    const ctx = muted ? null : this.ensureContext();
+    if (!ctx) return;
+    for (const [delay, pitch, level] of [[0, 150, 0.16], [0.07, 90, 0.12]]) {
+      const at = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(pitch, at);
+      osc.frequency.exponentialRampToValueAtTime(pitch * 0.4, at + 0.08);
+      gain.gain.setValueAtTime(level, at);
+      gain.gain.exponentialRampToValueAtTime(0.001, at + 0.1);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(at);
+      osc.stop(at + 0.12);
+    }
+  }
+
   playSynthNote(freqHz: number, waveMode: 'sine' | 'lissajous' | 'harmonic' | 'scanwave', durationMs = 420): void {
     const ctx = this.ensureContext();
     if (!ctx) return;

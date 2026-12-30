@@ -30,7 +30,11 @@ export class CrtState {
   readonly switching = signal(false);
   /** True when the address matches no page. */
   readonly lost = signal(false);
+  /** The project the address asks for. */
   readonly projectId = signal<string | null>(null);
+  /** The tape actually in the deck, and so on screen. TapeScene brings it in line with projectId. */
+  readonly tapeId = signal<string | null>(null);
+  readonly deckOpen = signal(false);
   readonly poweredOn = signal(true);
   readonly powerTransition = signal<'idle' | 'off' | 'on'>('idle');
   readonly displayMode = signal<DisplayMode>('classic');
@@ -155,6 +159,7 @@ export class CrtState {
     this.lost.set(!found);
     this.activeChannelId.set(channelId);
     this.projectId.set(found && project ? project.id : null);
+    if (isFirst) this.tapeId.set(this.projectId());
     this.path = path;
     this.updateMeta();
 
@@ -170,6 +175,25 @@ export class CrtState {
       this.showStation();
       this.burstStatic();
     }
+  }
+
+  /** Reduced motion and the deck's own motion switch both turn the cassette scenes off. */
+  tapeScenes(): boolean {
+    return !this.reducedMotion() && this.ambientLoop();
+  }
+
+  setTape(id: string | null): void {
+    if (id === this.tapeId()) return;
+    this.tapeId.set(id);
+    if (this.activeChannelId() !== 'work' || this.lost()) return;
+    const project = PROJECTS.find((item) => item.id === id);
+    if (project) {
+      this.showOsd(this.t().osd.play, project.title, 1600);
+      this.pulseAudio(0.8, 260);
+    } else {
+      this.showStation();
+    }
+    this.burstStatic();
   }
 
   private burstStatic(): void {

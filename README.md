@@ -27,3 +27,4 @@ Hiçbir anahtar veya hesap gerekmez. Yayına alırken ayarlanacaklar `.env.examp
 - `src/app/data/contact.ts`: iletişim adresi ve form kuralları.
 - `src/styles/tokens.css`: renkler, yazı tipleri, ekran zeminleri.
 - `src/app/components/channel-*`: her kanal kendi klasöründe.
+- `src/app/components/tape-scene`: kasetin ekrandan çıkıp cihaza girdiği ve geri döndüğü sahne.

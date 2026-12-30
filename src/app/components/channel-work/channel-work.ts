@@ -117,7 +117,7 @@ export class ChannelWork {
   readonly projects = PROJECTS;
   readonly shown = signal(0);
 
-  private readonly index = computed(() => PROJECTS.findIndex((item) => item.id === this.state.projectId()));
+  private readonly index = computed(() => PROJECTS.findIndex((item) => item.id === this.state.tapeId()));
   readonly project = computed(() => PROJECTS[this.index()] ?? null);
   readonly next = computed(() => PROJECTS[(this.index() + 1) % PROJECTS.length]);
 }

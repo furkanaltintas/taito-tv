@@ -200,7 +200,7 @@ export class CrtChassis {
     // A new page starts at the top, and focus follows if the link that led here is gone.
     effect(() => {
       this.state.activeChannelId();
-      this.state.projectId();
+      this.state.tapeId();
       const el = this.screen()?.nativeElement;
       if (!el?.isConnected || !el.scrollTo) return;
       el.scrollTo(0, 0);
