@@ -5,7 +5,7 @@ import {Router, provideRouter} from '@angular/router';
 import {App} from './app';
 import {routes} from './app.routes';
 import {COPY} from './data/copy';
-import {RemotePad} from './components/remote-pad/remote-pad';
+import {HandRemote} from './components/hand-remote/hand-remote';
 import {CrtState} from './services/crt-state';
 import {HIDDEN_ANGLE, Reception} from './services/reception';
 import {RemoteLink} from './services/remote-link';
@@ -111,17 +111,18 @@ describe('App', () => {
     expect(state.poweredOn()).toBe(false);
   });
 
-  it('lays the remote beside the set when there is no server for a phone', async () => {
+  it('works the set from the remote on the desk', async () => {
     await open('/work');
     const remote = TestBed.inject(RemoteLink);
     remote.panelOpen.set(true);
-    remote.openPad();
+    remote.pickUp();
     expect(remote.panelOpen()).toBe(false);
-    const pad = TestBed.createComponent(RemotePad);
-    await pad.whenStable();
-    pad.nativeElement.querySelectorAll('.key.tall')[2].click();
-    await pad.whenStable();
+    const hand = TestBed.createComponent(HandRemote);
+    await hand.whenStable();
+    hand.nativeElement.querySelectorAll('.keys .rubber')[2].click();
+    await hand.whenStable();
     expect(state.activeChannelId()).toBe('about');
+    expect(remote.signals()).toBe(1);
   });
 
   it('draws the remote instead of the television on a phone link', async () => {

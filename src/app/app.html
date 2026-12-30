@@ -35,10 +35,8 @@
 
   <app-tape-scene />
 
-  @defer (when remote.padOpen()) {
-    @if (remote.padOpen()) {
-      <app-remote-pad />
-    }
+  @defer (on idle) {
+    <app-hand-remote />
   }
 
   <div class="sr-only" aria-live="polite">{{ state.announcement() }}</div>

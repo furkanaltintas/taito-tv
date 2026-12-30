@@ -12,6 +12,7 @@ const PATHS = {
   lamp: 'M9 4h6l4 9H5zM12 13v6M8 20h8',
   next: 'M6 6l8 6-8 6zM17 6v12',
   pause: 'M9 6v12M15 6v12',
+  phone: 'M7 3h10v18H7zM10.5 18h3',
   play: 'M8 5.5l10 6.5-10 6.5z',
   power: 'M12 4v8M7.5 7a7 7 0 1 0 9 0',
   prev: 'M18 6l-8 6 8 6zM7 6v12',

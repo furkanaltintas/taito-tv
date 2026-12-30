@@ -67,7 +67,7 @@ import {WindKey} from './wind-key';
         <button type="button" class="key" (click)="state.toggleLighting()" [attr.aria-pressed]="lampOn()" [attr.aria-label]="lampLabel()" [title]="lampLabel()">
           <app-icon name="lamp" />
         </button>
-        <button type="button" class="key help" (click)="remote.togglePanel()" [class.down]="remote.phones() > 0" [attr.aria-expanded]="remote.panelOpen()" [attr.aria-label]="state.copy.remote.open" [title]="state.copy.remote.open">
+        <button type="button" class="key help remote-key" (click)="remote.held() ? remote.putAway() : remote.pickUp()" [class.down]="remote.held() || remote.phones() > 0" [attr.aria-pressed]="remote.held()" [attr.aria-label]="state.copy.remote.pickUp" [title]="state.copy.remote.pickUp">
           <app-icon name="remote" />
         </button>
         <button type="button" class="key help" (click)="state.toggleHelp()" [attr.aria-label]="state.copy.deck.help" [title]="state.copy.deck.help">

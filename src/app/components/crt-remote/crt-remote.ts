@@ -18,7 +18,7 @@ import {RemoteLink} from '../../services/remote-link';
           @case ('failed') {
             <p role="alert">{{ state.copy.remote.failed }}</p>
             <div class="choices">
-              <button type="button" class="action" (click)="link.openPad()">{{ state.copy.remote.here }}</button>
+              <button type="button" class="action" (click)="link.pickUp()">{{ state.copy.remote.here }}</button>
               <button type="button" class="text-link" (click)="link.open()">{{ state.copy.remote.retry }}</button>
             </div>
           }

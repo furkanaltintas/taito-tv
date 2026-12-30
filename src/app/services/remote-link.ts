@@ -18,8 +18,10 @@ export class RemoteLink {
   readonly status = signal<'off' | 'opening' | 'ready' | 'failed'>('off');
   readonly phones = signal(0);
   readonly address = signal('');
-  /** The same remote, lying next to the television, for when no phone can connect. */
-  readonly padOpen = signal(false);
+  /** Whether the remote on the desk is in the visitor's hand. */
+  readonly held = signal(false);
+  /** Counts the presses, so the lamps on both ends can blink. */
+  readonly signals = signal(0);
 
   private session: {code: string; secret: string} | null = null;
   private events: EventSource | null = null;
@@ -47,9 +49,13 @@ export class RemoteLink {
     if (this.panelOpen() && (this.status() === 'off' || this.status() === 'failed')) void this.open();
   }
 
-  openPad(): void {
+  pickUp(): void {
     this.panelOpen.set(false);
-    this.padOpen.set(true);
+    this.held.set(true);
+  }
+
+  putAway(): void {
+    this.held.set(false);
   }
 
   async open(): Promise<void> {
@@ -110,6 +116,7 @@ export class RemoteLink {
   press(command: Command): void {
     const {state} = this;
     clearTimeout(this.letGo);
+    this.signals.update((count) => count + 1);
     switch (command) {
       case 'power': return state.togglePower();
       case 'sound': return state.toggleMute();

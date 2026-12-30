@@ -16,6 +16,7 @@ import {ChannelLab} from './components/channel-lab/channel-lab';
 import {ChannelWork} from './components/channel-work/channel-work';
 import {CrtChassis} from './components/crt-chassis/crt-chassis';
 import {RemotePad} from './components/remote-pad/remote-pad';
+import {HandRemote} from './components/hand-remote/hand-remote';
 import {Logo} from './components/logo/logo';
 import {StudioDeck} from './components/studio-deck/studio-deck';
 import {StudioSpeaker} from './components/studio-speaker/studio-speaker';
@@ -34,6 +35,7 @@ import {Tuner} from './components/tuner/tuner';
     ChannelLab,
     ChannelContact,
     ChannelLost,
+    HandRemote,
     Logo,
     RemotePad,
     RouterLink,
@@ -116,8 +118,8 @@ export class App {
     if (event.key === 'Escape') {
       if (this.remote.panelOpen()) {
         this.remote.togglePanel();
-      } else if (this.remote.padOpen()) {
-        this.remote.padOpen.set(false);
+      } else if (this.remote.held()) {
+        this.remote.putAway();
       } else if (this.state.helpOpen()) {
         this.state.toggleHelp();
       } else if (this.state.testCardActive()) {
@@ -157,6 +159,8 @@ export class App {
       this.state.toggleMute();
     } else if (event.key === 'l' || event.key === 'L') {
       this.state.toggleLighting();
+    } else if (event.key === 'c' || event.key === 'C') {
+      this.remote.held.update((held) => !held);
     } else if (event.key === 't' || event.key === 'T') {
       this.fault.knock();
     }
